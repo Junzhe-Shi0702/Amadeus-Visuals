@@ -1,0 +1,13 @@
+# 本仓库只保留阅读页及不含音源和原画的器物习作。
+/*
+!/.gitignore
+!/.nojekyll
+!/index.html
+!/README.md
+!/journal.css
+!/journal.js
+!/links.js
+!/mark.svg
+!/plates/
+/plates/*
+!/plates/*.webp

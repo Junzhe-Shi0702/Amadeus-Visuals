@@ -70,8 +70,9 @@
         await present(f, () => serial === now);
       } catch (e) {
         if (now !== serial) return;
-        byId('load-note').hidden = false;
-        byId('load-note').textContent = '这一帧还没载入，点慢放或拖动可以重试。';
+        const note = byId(type+'-error') || byId('load-note');
+        note.hidden = false;
+        note.textContent = '这一帧还没载入，点慢放或拖动可以重试。';
         range.value = frame;
         range.style.setProperty('--at', (frame - min) / (max - min) * 100 + '%');
         pause();
@@ -119,7 +120,7 @@
         if (!entry.isIntersecting) studies.find(s => entry.target.contains(s.range))?.pause();
       }
     });
-    for (const figure of all('.scope,.cross-study')) visible.observe(figure);
+    for (const figure of all('.scope,.cross-study,.motion')) visible.observe(figure);
   }
 
   // 显示进场轨迹的差别。把两个源画面的位移放进相同坐标，人物用光点代替。
@@ -274,6 +275,145 @@
     if (gate.current()!==n) gate.jump(n);
   });
   viewer.addEventListener('lostpointercapture',() => {pointer=null;});
+  // 将演唱起点和镜头时码放回它们各自的章节。保留可复制的页内地址。
+  const contents = byId('contents');
+  const bookLinks = all('.index-list a');
+  for (const open of all('.open-index')) open.addEventListener('click',() => {
+    studies.forEach(s=>s.pause());
+    const active = bookLinks.filter(a => byId(a.hash.slice(1)).getBoundingClientRect().top < window.innerHeight*.44).pop();
+    for (const a of bookLinks) {
+      if (a === active) a.setAttribute('aria-current','location');
+      else a.removeAttribute('aria-current');
+    }
+    contents.showModal();
+    const list = contents.querySelector('.index-list');
+    list.scrollTop = active ? active.offsetTop - list.offsetTop - list.clientHeight/2 + 24 : 0;
+  });
+  byId('close-index').addEventListener('click',() => contents.close());
+  contents.addEventListener('click',event => {
+    if(event.target.closest('a')) return contents.close();
+    const r=contents.getBoundingClientRect();
+    if(event.target===contents && (event.clientX<r.left || event.clientX>r.right || event.clientY<r.top || event.clientY>r.bottom))contents.close();
+  });
+  const revealShot = () => {
+    if(!/^#shot-\d\d$/.test(location.hash))return;
+    const row=byId(location.hash.slice(1));
+    if(!row)return;
+    row.closest('details').open=true;
+    row.scrollIntoView({block:'center',behavior:'instant'});
+  };
+  window.addEventListener('hashchange',revealShot);
+  revealShot();
+
+  // 两个示意只使用这一页里已经有的器物图。拖动与键盘共用逐帧控件。
+  const skyPlate=byId('sky-source');
+  const lenses=all('.cover-art img');
+  const ramp=(a,b,v)=>bound((v-a)/(b-a),0,1);
+  const mix=(a,b,k)=>a+(b-a)*k;
+  const rnd=n=>{
+    n=Math.imul(n^(n>>>16),0x7feb352d);
+    n=Math.imul(n^(n>>>15),0x846ca68b);
+    return ((n^(n>>>16))>>>8)/16777216;
+  };
+  function playable(id, draw, plates, fps) {
+    const canvas=byId(id+'-study'), paint=canvas.getContext('2d');
+    const figure=canvas.closest('figure'), error=byId(id+'-error');
+    const cues=[...figure.querySelectorAll('button[data-moment]')];
+    const control=makeStudy(id,async (frame,fresh)=>{
+      if(!plates.every(img=>img.complete && img.naturalWidth))await Promise.all(plates.map(img=>img.decode()));
+      if(!fresh())return;
+      error.hidden=true;
+      draw(paint,canvas.width,canvas.height,frame);
+      for(const cue of cues)cue.setAttribute('aria-pressed',String(+cue.dataset.moment===frame));
+    },fps);
+    for (const cue of cues)cue.addEventListener('click',()=>control.jump(+cue.dataset.moment));
+    let pointer=null,origin=0,initial=0;
+    canvas.addEventListener('pointerdown',evt=>{
+      if(evt.button!==0||pointer!==null)return;
+      pointer=evt.pointerId;origin=evt.clientX;initial=control.current();
+      canvas.setPointerCapture(pointer);control.pause();
+    });
+    canvas.addEventListener('pointermove',evt=>{
+      if(pointer!==evt.pointerId)return;
+      const width=Number(control.range.max)-Number(control.range.min);
+      control.jump(initial+width*(evt.clientX-origin)/canvas.clientWidth);
+    });
+    canvas.addEventListener('lostpointercapture',()=>{pointer=null});
+  }
+  // 11 × 6 个不规则四边形，每一格按交错的对角线切成两片。
+  const pieces=[];
+  function corner(i,j) {
+    const n=i+31*j+7551;
+    return [(i+(i>0&&i<11?.74*(rnd(n)-.5):0))/11,(j+(j>0&&j<6?.74*(rnd(n+363)-.5):0))/6];
+  }
+  for(let j=0;j<6;j++) for(let i=0;i<11;i++){
+    let a=corner(i,j),b=corner(i+1,j),c=corner(i+1,j+1),d=corner(i,j+1);
+    if((i+j)%2){[a,b]=[b,a];[c,d]=[d,c]}
+    for(const side of [0,1]){
+      const id=2*(i+11*j)+side+10031, points=side?[c,d,a]:[a,b,c];
+      const mx=(a[0]+c[0]+points[1][0])/3, my=(a[1]+c[1]+points[1][1])/3;
+      pieces.push({points,mx,my,r:rnd(id),s:rnd(id+271),l:rnd(id+711)});
+    }
+  }
+  function skyFrame(p,w,h,f){
+    const t=f/60,ratio=w/h;
+    const bg=p.createRadialGradient(w*.5,h*.58,0,w*.5,h*.58,w*.62);
+    bg.addColorStop(0,'#4b3036');bg.addColorStop(.47,'#1c1823');bg.addColorStop(1,'#070c16');
+    p.fillStyle=bg;p.fillRect(0,0,w,h);
+    const out=smooth(ramp(48.5,49.2,t));
+    p.save();p.translate(w*.5,h*.621);p.scale(1-out*.48,1-out*.48);
+    p.globalAlpha=1-out;p.fillStyle='#1e1b20';p.strokeStyle='#efac75';p.lineWidth=2;
+    p.fillRect(-.18*w,0,w*.36,.11*h);p.strokeRect(-.18*w,0,w*.36,.11*h);p.fillStyle='#ffc68f';p.fillRect(-.18*w,0,.36*w,4);
+    p.fillRect(-.017*w,.047*h,w*.034,4);p.restore();
+    for(const q of pieces){
+      const {mx,my,r,s,l}=q, emerge=ramp(48.514+.114*l,49.396+.295*s,t);
+      if(!emerge)continue;
+      const k=ramp(49.063+.245*r,50.116+.451*l,t), settle=k*k*k*(10+k*(6*k-15));
+      const travel=1-(1-emerge)**3,air=1-settle,theta=Math.PI*2*r+.48*travel;
+      const ax=(mx-.5)*ratio,ay=my-.5;
+      const pass=ramp(50.418+.776*my+.17*s,50.901+.776*my+.17*s,t),fold=Math.sin(pass*Math.PI);
+      const x=mix(mix(.287*Math.cos(theta),ax*(.72+.624*r)+.133*Math.cos(theta),travel),ax,settle)+(r-.5)*.106*fold;
+      const y=mix(mix(-.121+.119*Math.sin(theta),ay*(.72+.624*r)-.11+.223*Math.sin(theta),travel)-.86*travel*(1-travel),ay,settle)+.058*air*smooth(ramp(49.45,50.21,t))*Math.sin(s*21+t*4);
+      const size=mix((.049+.941*(1-(1-emerge)**2))*(.826+.527*s),1,settle);
+      const rz=air*((r-.5)*4.3+(travel-.5)*1.34),ry=air*(.31+4*s+.53*travel)+fold*(1.09+.481*s);
+      const rx=air*(3*l+.9)+.381*fold;
+      p.save();
+      p.translate(w*.5+x*h,h*.5+y*h);p.rotate(rz);
+      p.transform(Math.cos(ry)*size,0,Math.sin(ry)*Math.sin(rx)*size,Math.cos(rx)*size,0,0);
+      p.translate(-mx*w,-my*h);p.globalAlpha=smooth(ramp(0,.12,emerge));
+      p.beginPath();for(const [u,v] of q.points)p.lineTo(u*w,v*h);p.closePath();
+      p.clip();p.drawImage(skyPlate,0,0,w,h);
+      if(pass){p.fillStyle='rgba(22,86,157,'+(pass*.63)+')';p.fillRect(0,0,w,h)}
+      p.strokeStyle='rgba(255,234,198,'+(.16+air*.57+fold*.24)+')';p.lineWidth=2;p.stroke();
+      p.restore();
+    }
+    const sweep=(t-50.72)/.776*h;
+    if(sweep>-.32*h&&sweep<1.3*h){
+      p.save();p.globalAlpha=.42;p.fillStyle='#f2eee8';
+      for(let i=0;i<860;i++){
+        const j=i+f*937;p.fillRect(rnd(j)*w,sweep+(rnd(j+121)-.5)*.23*h,1+8*rnd(j+1712),1.7);
+      }
+      p.restore();
+    }
+  }
+  // 金线旋转时画面各自的中心、比例和纵向位置不动，停足十二帧再直退。
+  function seamFrame(p,w,h,f){
+    const turn=smooth(ramp(10129,10175,f)), part=smooth(ramp(10187,10229,f));
+    const theta=mix(Math.atan(.089*w/h),Math.PI/2-.251,turn);
+    const nx=Math.cos(theta),ny=Math.sin(theta),gap=h*.842*part*(.68+.32*part),cy=h*mix(.5,.414,turn);
+    p.drawImage(skyPlate,0,0,w,h);
+    for(const sign of [-1,1]){
+      p.save();p.beginPath();
+      const edge=(u,v)=>[w*.5+nx*v-ny*u,cy+ny*v+nx*u];
+      const one=edge(-2*w,sign*gap), two=edge(2*w,sign*gap);
+      p.moveTo(...one);p.lineTo(...two);p.lineTo(...edge(2*w,sign*3*w));p.lineTo(...edge(-2*w,sign*3*w));p.closePath();p.clip();
+      p.drawImage(lenses[sign<0?0:1],0,sign*gap/ny,w,h);
+      p.strokeStyle='#fff0cc';p.shadowBlur=14;p.shadowColor='#ffac52';p.lineWidth=4;
+      p.beginPath();p.moveTo(...one);p.lineTo(...two);p.stroke();p.restore();
+    }
+  }
+  playable('sky',skyFrame,[skyPlate],30);
+  playable('seam',seamFrame,[...lenses,skyPlate],30);
   document.documentElement.classList.add('js');
   reading();
 })();

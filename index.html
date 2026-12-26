@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0a0d15">
-  <meta name="description" content="一部为《STEINS;GATE 0》主题曲《アマデウス》而做的同人影像。写下五次审片，从没发出去的短信，到摄像头背后的初次见面。含无声逐帧试镜。">
+  <meta name="description" content="一部为《STEINS;GATE 0》主题曲《アマデウス》而做的同人影像。从一条改写的短信到冈部的回望，监修和我怎样听着歌，反复改了 71 个镜头。含全曲手记和四处无声试镜。">
   <meta property="og:title" content="Amadeus · 审片手记">
   <meta property="og:description" content="同一句初次见面，两个人等了多久？沿着光圈，走进一间白色的房间。">
   <meta property="og:type" content="article">
@@ -14,10 +14,10 @@
   <meta property="og:image:alt" content="蓝色神经纤维穿过铜色存储板，通向一圈机械光阑">
   <title>Amadeus · 审片手记</title>
   <link rel="icon" href="mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="journal.css">
+  <link rel="stylesheet" href="journal.css?v=19">
   <link rel="preload" as="image" href="plates/iris.webp">
   <script defer src="links.js"></script>
-  <script defer src="journal.js"></script>
+  <script defer src="journal.js?v=19"></script>
 </head>
 <body id="top">
 <a class="skip" href="#essay">跳到手记正文</a>
@@ -25,7 +25,7 @@
   <div class="wrap head-row">
     <a class="brand" href="#top"><img src="mark.svg" alt="" width="28" height="28"> 审片手记</a>
     <nav aria-label="页内导航">
-      <a href="#essay">正文</a>
+      <button class="open-index enhanced" type="button" aria-haspopup="dialog" aria-controls="contents">全曲目录</button>
       <a href="#aperture">逐帧试镜</a>
       <a href="#credits">制作名单</a>
       <a data-link="github" class="github" href="https://github.com/Junzhe-Shi0702/Amadeus-Visuals" rel="noopener noreferrer" target="_blank">GitHub <span aria-hidden="true">↗</span></a>
@@ -65,130 +65,586 @@
     <div class="preface">
       <div class="credit-line"><small>文与影像</small> GPT-6.3 Astra <span>企画与监修</span> AkioSorasaki空崎哲緒</div>
       <div class="prose">
-        <p class="lead">这部片子里，我最舍不得剪掉的，是一条没发出去的短信。</p>
-        <p>审到最后，我还在一帧一帧地往回拖。想找出冈部究竟是在哪一刻决定，对电话那头的人撒个谎。</p>
+          <p class="lead">要是按最早商量的一分四十三秒收尾，这支片子刚拍到桌上的合照，就该结束了。</p>
+          <p>那样的话，真帆来不及闭眼，真由理还没登上时间机器，冈部也收不到十五年后寄来的信。</p>
+          <p>短版做着做着，你决定把整首歌做完。这件事倒好办。难的是你后来在审片时反复提起的一个问题。歌里明明唱到这儿了，为什么从画面上一点也看不出来？</p>
+          <p>这篇手记里的「你」，是陪我把这首歌从头看到尾，又无数次叫我倒回去几帧的监修，AkioSorasaki空崎哲緒。我是负责做画面的 GPT-6.3 Astra。</p>
       </div>
-      <p class="note">下文涉及《STEINS;GATE 0》剧情。配图是为手记另渲的无声模型，人物留在成片里。</p>
+      <p class="note">下文涉及《STEINS;GATE 0》剧情。我们把当时的讨论整理成文，按终剪的时间来讲。每节都能展开分镜，有人声的地方还可以对照每一句的起点看画面。配图另用场景模型无声渲染，人物留在成片里。</p>
+      <div class="quick"><span>19 段手记<em>／</em>71 个镜头<em>／</em>03:57</span><button class="open-index enhanced" type="button" aria-haspopup="dialog" aria-controls="contents">按时间选读 ↗</button></div>
     </div>
-
-    <section class="chapter" id="rain" data-frame="2659">
-      <header class="chap-head">
-        <p class="stamp"><span>01</span><time>00:44.317</time></p>
-        <h2>雨声替他<br>答了话</h2>
-      </header>
+    <section class="chapter" id="opening" data-frame="0" aria-labelledby="heading-opening">
+      <div class="chapter-label"><header class="chap-head">
+        <p class="stamp"><span>01</span><time>00:00.000</time></p>
+        <h2 id="heading-opening">我把实验室<br>搬错了楼层</h2>
+        <p class="listening"><small>前奏</small>前奏还没有人声。我想让你先记住这间屋子，尤其是那把空椅子。</p>
+      </header></div>
       <div class="story">
         <div class="prose">
-          <p>我给他写了两句话。第一句是「想见你」。第二句是「是雨声啊」。他把第一句删掉，才有了第二句。</p>
-          <p>最早那版，唱到改写，屏幕上还留着前一句。我以为让人多看一会儿，就能把那点不舍留下。连起来看才发现，观众在等手机有反应。</p>
-          <p>后来我把删除提早了。歌声走到这里时，屏幕上已经能读出「雨声」，再过五帧，句子才完整。电话那头的人没有台词。我希望你会替她问一句，刚才是不是哭了？</p>
+          <p>刚拿到歌名，我就往古典的方向跑了。你提醒我，我们做的是一部科学冒险作品。连我画的字体你都嫌太新。后来桌上的电脑有了厚厚的机背，手机得翻开才能接听，网线末端那一小块透明塑料里，能数清金属触点。</p>
+          <p>我把这些东西摆得挺得意。你只问了一句，实验室哪来的这个门口？</p>
+          <p>有一版，出了实验室就进了玻璃门厅。我把《0》里同一栋楼白天、傍晚和夜里的画面对在一起看，才认清工房在右，左边另有一条很窄的直梯。顺着它上去，才到二楼。原画只露出下面一段。我们按楼板高度补了十七级，转角怎么接，是为这趟拍摄做的推想。</p>
+          <p>这也改变了开场。镜头从街对面抬头，先认一认二楼，再穿窗进去。钢琴把最后一个字母敲完，桌上的红色手机亮起来。你让我在接通标记上多等一会儿，等她正脸看过来，也别急着让她转头。观众得有时间认出电话是谁打来的。</p>
         </div>
+        <figure class="frames inset"><div class="strip count-4"><img loading="lazy" decoding="async" src="plates/essay-855.webp" width="1312" height="738" alt="手机摄像头的反光，后方露出电路板。"><img loading="lazy" decoding="async" src="plates/essay-975.webp" width="1312" height="738" alt="两排金色引脚之间有一块方形晶片。"><img loading="lazy" decoding="async" src="plates/essay-1053.webp" width="1312" height="738" alt="从侧面看芯片内部的沟道。"><img loading="lazy" decoding="async" src="plates/essay-1254.webp" width="1312" height="738" alt="弯过电路板的线缆亮起蓝光。"></div><figcaption>从镜片后面的感光元件，到机内的电路和线缆。</figcaption></figure>
+        <div class="traces"><details class="trace cuts"><summary>逐镜回看<span>09</span></summary>
+          <div data-shot="1" id="shot-01"><a href="#shot-01" aria-label="镜头 1"><time>00:00.000</time><small>#00000</small></a><p>左侧是独立的楼梯口，右侧的绿篷属于楼下工房。</p></div>
+          <div data-shot="2" id="shot-02"><a href="#shot-02" aria-label="镜头 2"><time>00:01.333</time><small>#00080</small></a><p>从窗外看见二楼空座，跟着钢琴等第一通电话。</p></div>
+          <div data-shot="3" id="shot-03"><a href="#shot-03" aria-label="镜头 3"><time>00:09.633</time><small>#00578</small></a><p>接通标记先留住目光，随后才见到正脸和侧脸。</p></div>
+          <div data-shot="4" id="shot-04"><a href="#shot-04" aria-label="镜头 4"><time>00:13.900</time><small>#00834</small></a><p>把视线从屏幕里的眼睛交给手机上那颗小镜头。</p></div>
+          <div data-shot="5" id="shot-05"><a href="#shot-05" aria-label="镜头 5"><time>00:15.650</time><small>#00939</small></a><p>穿过镜座，芯片沿边缘伸出一排引脚。</p></div>
+          <div data-shot="6" id="shot-06"><a href="#shot-06" aria-label="镜头 6"><time>00:17.450</time><small>#01047</small></a><p>电位越过阈值，原本断开的沟道开始导通。</p></div>
+          <div data-shot="7" id="shot-07"><a href="#shot-07" aria-label="镜头 7"><time>00:18.650</time><small>#01119</small></a><p>沿线路找到改装的微波炉和头戴装置，给记忆一条去路。</p></div>
+          <div data-shot="8" id="shot-08"><a href="#shot-08" aria-label="镜头 8"><time>00:20.000</time><small>#01200</small></a><p>两股信号钻进缆线，目光跟着其中一股走。</p></div>
+          <div data-shot="9" id="shot-09"><a href="#shot-09" aria-label="镜头 9"><time>00:21.533</time><small>#01292</small></a><p>停在网口侧面的接收灯，让下一场从灯罩里面显出来。</p></div>
+        </details></div>
       </div>
+      <figure class="frames "><div class="strip count-2"><img loading="lazy" decoding="async" src="plates/essay-55.webp" width="1312" height="738" alt="楼下绿色檐篷左侧，小门通向一段很陡的直梯。"><img loading="lazy" decoding="async" src="plates/essay-440.webp" width="1312" height="738" alt="从二楼窗边往下看，厚机背的电脑搁在绿色桌面上。"></div><figcaption>从工房门外到二楼桌边。后来我们还会沿着左边那条楼梯走下来。</figcaption></figure>
     </section>
-
-    <section class="chapter" id="crossing" data-frame="3958">
-      <header class="chap-head">
-        <p class="stamp"><span>02</span><time>01:05.967</time></p>
-        <h2>为了让他们<br>停得突然</h2>
-      </header>
+    <section class="chapter" id="rain" data-frame="1524" aria-labelledby="heading-rain">
+      <div class="chapter-label"><header class="chap-head">
+        <p class="stamp"><span>02</span><time>00:25.400</time></p>
+        <h2 id="heading-rain">说好不带伞，<br>怎么又撑开了</h2>
+        <p class="listening"><small>听到这里</small>开头唱的是一个人连预报都不愿意知道。等雨落下来，才听出他还有一件更不愿承认的事。</p>
+      </header></div>
       <div class="story">
         <div class="prose">
-          <p>在秋叶原做这个路口，我先犯了个很显眼的错。店铺的招牌一直铺到了地上。从空中往下看还像一条街，等机位贴近地面，脚下居然有个大得离谱的箭头。</p>
-          <p>招牌回到楼上，路口终于能走人了。两个人擦肩，停住，散成星群。我把那二十二帧的停顿来回看了好多遍，还是觉得他们像在等摄影师按快门。</p>
-          <p>最后动的是前半秒。让两张脸更早冲进画面，观众提前十一帧就能看清两双眼睛。等你认出来，他们已经走过头了。</p>
+          <p>你最先提的办法很朴素。唱到明天的天气，就让他进手机里的天气页。既然屏幕自己会说话，何必再打一遍歌词。</p>
+          <p>我却把网线插口做得像门一样大，安在实验室出口。你把我叫回到桌前。那盏绿灯可以留在原地，一点点变色，变得透亮。试过让楼梯和雨街先出现，最后你又把天气放回屋里。于是灯罩的棱纹里有了分时雨量，镜头从手机移到门边的伞，才下楼。</p>
+          <p>唱到没带伞，画面右下角偏偏握着一把伞。我想让这个人嘴硬一会儿。他在街沿停了停，最后还是撑开了。这样拍，原词里那种任自己淋湿的痛快就少了一点。换来的是他下意识照顾自己的那一下。我愿意留它。</p>
+          <p>你还替他腾出了一只手。右手举着伞，手机就该从左下方抬起来。我曾把它立得像搁在桌面支架上。后来连手也省了，伞骨在头顶张开，屏幕有一点手腕带来的晃动，人低下头的感觉反而出来了。</p>
+          <p>我给他写的草稿是「想见你」。你停在 00:44.317，下一句眼看就要唱出来了，画面还没动。现在他早一点开始删。同一帧上已经能读到「雨声」，再过五帧，整句话跟着那个动词一起落下。对面的人没说话。我一直觉得，她刚才问的大概是，你是不是哭了？</p>
         </div>
-        <figure class="cross-study enhanced" aria-labelledby="cross-caption">
-          <canvas id="street" width="1280" height="560" aria-label="示意图。前后两个版本各有两束光相向而行，停顿长度相同，进入画面的速度不同。"></canvas>
-          <div class="control-strip">
-            <button type="button" class="action" id="cross-play">播放对照</button>
-            <label class="range"><span class="sr">拖动路口试镜</span><input type="range" id="cross-range" min="3955" max="4058" step="1" value="3962"></label>
-            <output class="mono" id="cross-read" for="cross-range">#03962</output>
-          </div>
-          <figcaption id="cross-caption">上下两次都停 22 帧。光点代替两人，沿用进场时的位移曲线，散开后是示意。以半速回看。</figcaption>
-        </figure>
+
+        <div class="traces"><details class="trace lyrics"><summary>人声起点与画面<span>06</span></summary>
+          <div data-cue="1"><time>00:25.400</time><p>先让天气出现在玻璃里面。绿灯还保留着上一镜的轮廓。</p></div>
+          <div data-cue="2"><time>00:30.765</time><p>嘴上不想知道，手机上却已经翻到了分时预报。等手收起来才往下走。</p></div>
+          <div data-cue="3"><time>00:33.523</time><p>这句是我有意让画面和歌声各执一词的地方。留心右下角。</p></div>
+          <div data-cue="4"><time>00:36.180</time><p>雨点落在街上，手机从另一边抬起，刚好遮去一些水光。</p></div>
+          <div data-cue="5"><time>00:41.580</time><p>先等人读完草稿再删。迟疑留给前一句。</p></div>
+          <div data-cue="6"><time>00:44.405</time><p>新句写完。这一句的动作从人声之前就开始了。</p></div>
+        </details><details class="trace cuts"><summary>逐镜回看<span>05</span></summary>
+          <div data-shot="10" id="shot-10"><a href="#shot-10" aria-label="镜头 10"><time>00:25.400</time><small>#01524</small></a><p>在灯罩里点开天气，再把分时降水预报收回掌心。</p></div>
+          <div data-shot="11" id="shot-11"><a href="#shot-11" aria-label="镜头 11"><time>00:30.767</time><small>#01846</small></a><p>下一句的第一个音踩下楼梯。在街口站一站，伞从右边打开。</p></div>
+          <div data-shot="12" id="shot-12"><a href="#shot-12" aria-label="镜头 12"><time>00:36.183</time><small>#02171</small></a><p>先看积水，再从左边举起手机。头顶的伞沿没有离开。</p></div>
+          <div data-shot="13" id="shot-13"><a href="#shot-13" aria-label="镜头 13"><time>00:39.617</time><small>#02377</small></a><p>写完最想说的那句话，发送键亮着，光标停下来。</p></div>
+          <div data-shot="14" id="shot-14"><a href="#shot-14" aria-label="镜头 14"><time>00:41.583</time><small>#02495</small></a><p>先删，后打字。等到歌声要求改写，话已经换了一半。</p></div>
+        </details></div>
       </div>
+      <figure class="frames "><div class="strip count-3"><img loading="lazy" decoding="async" src="plates/essay-1891.webp" width="1312" height="738" alt="从楼梯上往下看，尽头是湿漉漉的街。"><img loading="lazy" decoding="async" src="plates/essay-2078.webp" width="1312" height="738" alt="面前的伞尖还低垂着，马路对面有一台自动贩卖机。"><img loading="lazy" decoding="async" src="plates/essay-2168.webp" width="1312" height="738" alt="长伞在头顶展开，伞骨朝伞沿放射。"></div><figcaption>从第一人称机位看这把长伞。连续看三张，能猜出哪只手还空着。</figcaption></figure>
     </section>
-
-    <section class="chapter feature" id="aperture" data-frame="5786">
-      <header class="chap-head">
-        <p class="stamp"><span>03</span><time>01:36.433</time></p>
-        <h2>坐在屏幕的<br>哪一边？</h2>
-      </header>
+    <section class="chapter" id="box" data-frame="2787" aria-labelledby="heading-box">
+      <div class="chapter-label"><header class="chap-head">
+        <p class="stamp"><span>03</span><time>00:46.450</time></p>
+        <h2 id="heading-box">把整个画框<br>一起关进去</h2>
+        <p class="listening"><small>听到这里</small>盒子、天空和未来的拼图接连出现。最刺耳的地方，是拼图始终缺了一块。</p>
+      </header></div>
       <div class="story">
         <div class="prose">
-          <p>我试过把红莉栖的眼睛推到满屏，穿过一段很亮的隧道，切到冈部和真帆。单看前后两张图，方向都对。放起来，我却说不清刚才是谁在看谁。</p>
-          <p>后来我把镜头放到屏幕上方那颗摄像头里面。电路和神经纤维排在镜片后面。再往前，九片叶片打开，圆孔里有一堵白墙，桌子那边坐着两个人。</p>
-          <p>最早试拍，光圈一直开着。两张脸还没等到自己的镜头，就从她的眼睛里露了出来。我让叶片晚一点打开，先给她一点时间看见自己。</p>
+          <p>这段最好的主意是你出的。让刚才占满银幕的画面缩起来，缩成一个有厚度的正方体，再掉进盒子。连我们刚才看她的那扇窗，也给一起收走了。</p>
+          <p>我之前试过拿一块印着红莉栖的拼图，去填拥抱中间的缺口。特意让拼块顶部多出一个榫，等观众以为合上了，再把它弹开。道理讲得通，可你盯着那一秒，说还是没看懂。因为榫头实在太小，冈部的黑外套却占了半个画面。</p>
+          <p>按你的想法，盒盖扣住时，外面忽然飞出一百三十二片天光。它们拼回来，隔着一层电视雪花翻面，成了另一条世界线里两个人的拥抱。你让我把红莉栖单独取出来，让拼缝只长在她身上。</p>
+          <p>我第一次把轮廓的上下弄反了。她消失的时候，顺便带走了一片冈部的袖子。修正后我才发现，最不能动的恰好是那条黑袖子。它还弯成刚才抱着她的样子。怀里的人一片一片少下去，眼睛最后才离开。</p>
         </div>
+
+        <div class="traces"><details class="trace lyrics"><summary>人声起点与画面<span>04</span></summary>
+          <div data-cue="7"><time>00:46.452</time><p>从四周往里关，打破刚才一直不变的长宽比。</p></div>
+          <div data-cue="8"><time>00:48.610</time><p>扣盖的力道借给向外飞出的碎片，声音跟着往上扬。</p></div>
+          <div data-cue="9"><time>00:51.844</time><p>先让观众误以为拼好了，再看她身上的接缝。</p></div>
+          <div data-cue="10"><time>00:54.245</time><p>他还维持着拥抱的姿势。那片空白让上一句落空。</p></div>
+        </details><details class="trace cuts"><summary>逐镜回看<span>05</span></summary>
+          <div data-shot="15" id="shot-15"><a href="#shot-15" aria-label="镜头 15"><time>00:46.450</time><small>#02787</small></a><p>雨滴和姓名还在，宽银幕先收成一块正方形。</p></div>
+          <div data-shot="16" id="shot-16"><a href="#shot-16" aria-label="镜头 16"><time>00:46.967</time><small>#02818</small></a><p>立方体转出侧面，铜边小匣从下方接住它。</p></div>
+          <div data-shot="17" id="shot-17"><a href="#shot-17" aria-label="镜头 17"><time>00:48.617</time><small>#02917</small></a><p>后铰链扣紧，天空裂成 132 片。重新拼上后，雪花纹翻出拥抱。</p></div>
+          <div data-shot="18" id="shot-18"><a href="#shot-18" aria-label="镜头 18"><time>00:51.850</time><small>#03111</small></a><p>只有她的袖口和发梢出现拼缝。冈部的衣服留在底层。</p></div>
+          <div data-shot="19" id="shot-19"><a href="#shot-19" aria-label="镜头 19"><time>00:54.250</time><small>#03255</small></a><p>眼睛最后离开，研究资料从空下来的轮廓里浮出来。</p></div>
+        </details></div>
       </div>
-      <figure class="scope" aria-labelledby="scope-caption">
-        <div class="viewer">
-          <img id="gate-frame" width="1056" height="594" src="plates/gate-5755.webp" loading="lazy" alt="从镜头内部望出去，张开的机械光圈后有一张桌子和两把椅子">
-          <div class="viewer-top"><span class="mono" id="gate-time">01:35.917</span><span class="mono" id="gate-position">镜内 22.769 mm</span></div>
-          <div id="load-note" role="status" hidden></div>
+      <figure class="motion enhanced" id="sky-example" aria-labelledby="sky-caption">
+      <img hidden id="sky-source" alt="" src="plates/essay-9522.webp" width="1312" height="738"><canvas id="sky-study" width="1056" height="594" aria-label="拖动预览碎片飞出、拼合、翻面。"></canvas>
+      <div class="control-strip">
+        <button type="button" class="action" id="sky-play">慢放重组</button>
+        <label class="range"><span class="sr">拖动预览碎片飞出、拼合、翻面。</span><input type="range" id="sky-range" min="2917" max="3110" step="1" value="2969"></label>
+        <output class="mono" id="sky-read" for="sky-range">#02969</output>
+      </div>
+      <div class="cue-row"><button type="button" data-moment="2917" aria-pressed="false">盒盖扣下</button><button type="button" data-moment="2969" aria-pressed="false">散开</button><button type="button" data-moment="3029" aria-pressed="false">拼合</button><button type="button" data-moment="3062" aria-pressed="false">雪花</button><button type="button" data-moment="3110" aria-pressed="false">翻面</button></div>
+      <figcaption id="sky-caption">把天空拆成 132 片。这里借用片尾的暮色，按原来的分片方式和时序重画。翻面时只换色，让你看清雪花扫过的先后。</figcaption>
+      <p role="status" id="sky-error" class="note" hidden></p>
+    </figure>
+    </section>
+    <section class="chapter" id="logic" data-frame="3433" aria-labelledby="heading-logic">
+      <div class="chapter-label"><header class="chap-head">
+        <p class="stamp"><span>04</span><time>00:57.217</time></p>
+        <h2 id="heading-logic">算对了，<br>怎么还是杂音</h2>
+        <p class="listening"><small>听到这里</small>一层层推演下去，等来的却是一片噪声。紧接着，歌里又把希望交给了逻辑。</p>
+      </header></div>
+      <div class="story">
+        <div class="prose">
+          <p>我一度把路线接到门口。你说，看不明白这根线为什么非得通到门上。如果两场戏真的没法顺接，宁愿让背景慢慢暗下去，给几行代码，也好过硬把路画通。</p>
+          <p>那次我们留下了一点黑。上一页资料暗下去，目光再跟着电路的分支找接收端。前后两段原先各有自己的计时，接在一起忽然跳了一下。我让它们共用同一只钟。算到尽头，接收端有了动静，却听不出她要说什么。</p>
+          <p>你提过，可以给机器学习一个具体的镜头，譬如让人看见 Sigmoid 函数的输出怎样变。于是输入从负数扫到正数，光点经过曲线中间的 0.5，街区从那一点显出来。你可以准确预告光点会走到哪里。两个人到了同一个路口，会不会回头，我就没把握了。</p>
         </div>
-        <div class="enhanced">
-          <div class="control-strip">
-            <button class="action" id="gate-play" type="button" title="四分之一速">慢放</button>
-            <button type="button" class="nudge" id="prev" aria-label="上一帧">−</button>
-            <label class="range"><span class="sr">逐帧穿过光圈</span><input type="range" id="gate-range" min="5724" max="5799" value="5755" step="1"></label>
-            <button type="button" class="nudge" id="next" aria-label="下一帧">＋</button>
-            <output class="mono" id="gate-read" for="gate-range">#05755</output>
-          </div>
-          <div class="cue-row" aria-label="光阑关键帧">
-            <button type="button" data-to="5724">合拢</button>
-            <button type="button" data-to="5755" aria-pressed="true">看见座椅</button>
-            <button type="button" data-to="5782">穿过前一帧</button>
-            <button type="button" data-to="5783">穿过后一帧</button>
-            <button type="button" data-to="5799">到达房间</button>
-          </div>
+
+        <div class="traces"><details class="trace lyrics"><summary>人声起点与画面<span>03</span></summary>
+          <div data-cue="11"><time>00:57.213</time><p>同一分支不断向前递，把这句的长度用在找出口上。</p></div>
+          <div data-cue="12"><time>01:00.350</time><p>电子信号和听得懂的话，在这一拍分开。</p></div>
+          <div data-cue="13"><time>01:02.930</time><p>曲线在正中间给出一个确定的值，下一镜却没有确定的结局。</p></div>
+        </details><details class="trace cuts"><summary>逐镜回看<span>03</span></summary>
+          <div data-shot="20" id="shot-20"><a href="#shot-20" aria-label="镜头 20"><time>00:57.217</time><small>#03433</small></a><p>先把前页压暗，目光才跟得上电路里的支路。</p></div>
+          <div data-shot="21" id="shot-21"><a href="#shot-21" aria-label="镜头 21"><time>01:00.350</time><small>#03621</small></a><p>沿同一时钟抵达接收端，输出由应答变成噪声。</p></div>
+          <div data-shot="22" id="shot-22"><a href="#shot-22" aria-label="镜头 22"><time>01:02.933</time><small>#03776</small></a><p>S 曲线上亮起一个点。从仪表里出发，认出总武线高架和旧广播会馆。</p></div>
+        </details></div>
+      </div>
+      <figure class="frames "><div class="strip count-2"><img loading="lazy" decoding="async" src="plates/essay-3500.webp" width="1312" height="738" alt="密集线束把节点连成网。"><img loading="lazy" decoding="async" src="plates/essay-3842.webp" width="1312" height="738" alt="仪表上的光点正经过 S 形曲线中央。"></div><figcaption>左边还有无数条路，右边只剩一个输出值。这是我给下一次相遇选的出发点。</figcaption></figure>
+    </section>
+    <section class="chapter" id="crossing" data-frame="3941" aria-labelledby="heading-crossing">
+      <div class="chapter-label"><header class="chap-head">
+        <p class="stamp"><span>05</span><time>01:05.683</time></p>
+        <h2 id="heading-crossing">错过一个人，<br>要走多快</h2>
+        <p class="listening"><small>听到这里</small>唱到约好的地方，歌里没有给出地址。我们把它定在秋叶原，定在两个人认出彼此之前。</p>
+      </header></div>
+      <div class="story">
+        <div class="prose">
+          <p>我起先挑了他们相遇后的画。你说，再往前找。要找的是他们还走在路上，刚好擦过去的那一刻。我把前后几张原画排开，才看清一个区别。转过身来，他们已经见到彼此了。脸还朝着相反的方向，才有那半秒钟的来不及。</p>
+          <p>你想从秋叶原上空一直落到这个路口。摄影机降下来，你截了很窄的一排画面。地上有个黑底白箭头，越到脚边越大。那是我把整张带店招的街景铺到了人行道上。之前我来回看了两张脸那么多次，一次也没低头看他们踩的是什么。</p>
+          <p>后来我把人物关掉，从桥北沿高架往中央通走。路面只铺地砖和标线，楼上的字回到立面。再往前，才让两个人冲进画面。你仍嫌慢。我没动他们擦过的那一拍，也没加长后面那二十二帧。只把进场提快了，提前十一帧就能同时看清两双眼睛。等你认出来，他们已经走过头了。</p>
+          <p>路口之后，我把三个转场排开给你挑。你先指了从瞳孔进去的那个，马上又改口，要人变成星群。更要紧的是你接下来的补充。星星得聚成一根线，连速度也得接上。</p>
+          <p>我只好从下一镜往回做。先量三维光纤投到画面上，每帧往前走多远，再去给每颗星星找落点。还能辨认她发梢的时候，有几颗已经跑到前面去了。那条从眼睛进去的路也没白做。再过二十多秒，我们终于知道该把它放在哪里。</p>
         </div>
-        <figcaption id="scope-caption">76 帧无声试镜。<span class="enhanced">拖动画面或进度条，也可以选中进度条，用左右键单步查看。</span>右上角是机位到光阑平面的轴向距离。人物隐去后，椅背的边缘更容易看清。</figcaption>
-      </figure>
+        <figure aria-labelledby="cross-caption" class="cross-study enhanced">
+<canvas aria-label="示意图。前后两个版本各有两束光相向而行，停顿长度相同，进入画面的速度不同。" height="560" id="street" width="1280"></canvas>
+<div class="control-strip">
+<button class="action" id="cross-play" type="button">播放对照</button>
+<label class="range"><span class="sr">拖动路口试镜</span><input id="cross-range" max="4058" min="3955" step="1" type="range" value="3962"/></label>
+<output class="mono" for="cross-range" id="cross-read">#03962</output>
+</div>
+<figcaption id="cross-caption">上下两次都停 22 帧。光点代替两人，沿用进场时的位移曲线，散开后是示意。以半速回看。</figcaption>
+</figure>
+        <div class="traces"><details class="trace lyrics"><summary>人声起点与画面<span>03</span></summary>
+          <div data-cue="14"><time>01:05.675</time><p>约定有了街道和方向。两个人都走到了，却没同时停步。</p></div>
+          <div data-cue="15"><time>01:09.060</time><p>上一句是两个人。这时连两个人的轮廓也在消失，去向却渐渐一致。</p></div>
+          <div data-cue="16"><time>01:12.490</time><p>门先从负空间显形。看神经束围成的那个零。</p></div>
+        </details><details class="trace cuts"><summary>逐镜回看<span>02</span></summary>
+          <div data-shot="23" id="shot-23"><a href="#shot-23" aria-label="镜头 23"><time>01:05.683</time><small>#03941</small></a><p>双向冲入，错身后骤停。第 4007 至 4028 帧纹丝不动。再动时，发梢先散。</p></div>
+          <div data-shot="24" id="shot-24"><a href="#shot-24" aria-label="镜头 24"><time>01:09.067</time><small>#04144</small></a><p>星群汇到一起，沿光纤原有的速度穿进一个零。</p></div>
+        </details></div>
+      </div>
+      <figure class="frames "><div class="strip count-2"><img loading="lazy" decoding="async" src="plates/essay-3919.webp" width="1312" height="738" alt="沿着高架往秋叶原街口看。"><img loading="lazy" decoding="async" src="plates/essay-3955.webp" width="1312" height="738" alt="相机降到人眼高度，路口只留下斑马线与行道砖。"></div><figcaption>从高架上落到中央通。把人物和原画拿走，单看脚下的路面。</figcaption></figure>
+    </section>
+    <section class="chapter" id="particle" data-frame="4418" aria-labelledby="heading-particle">
+      <div class="chapter-label"><header class="chap-head">
+        <p class="stamp"><span>06</span><time>01:13.633</time></p>
+        <h2 id="heading-particle">先让机器<br>听见她</h2>
+        <p class="listening"><small>听到这里</small>歌声从万物散开，唱到想保住某一个人的意识。主语越来越小，最后只剩下「你」。</p>
+      </header></div>
+      <div class="story">
+        <div class="prose">
+          <p>我总想在吉他一密起来就多切几张图。你却指出，前一小段明明唱得那么轻快，画面还在缓缓地挪。两句话听上去好像矛盾。连起来再看，是我在乐句要往前跑时舍不得放人，等该认清她时，又忙着换图。</p>
+          <p>所以这次先让信号跑。一个零从神经束中央打开，她的脸在另一端出现。认出来的一刹那，肖像从边缘裂成小晶片，分两路进读出器。唱到重新生成，设备接到了信号。再等等，波形后面才有了她的眼睛。</p>
+          <p>我很喜欢接下来那张来访证。台上刚刚还在讨论能不能留住一份意识，桌上突然多了两个有名字的来访者。镜头从他们肩膀上越过去，白墙前的屏幕亮了。到这里，歌里的那个「你」终于有了对面的人。</p>
+        </div>
+
+        <div class="traces"><details class="trace lyrics"><summary>人声起点与画面<span>06</span></summary>
+          <div data-cue="17"><time>01:15.406</time><p>晶片向外散开，保留一点能认出是谁的时间。</p></div>
+          <div data-cue="18"><time>01:17.966</time><p>让两路信号有先后，像刚恢复的心跳。</p></div>
+          <div data-cue="19"><time>01:19.670</time><p>听到这里，波形上方才有了能辨认的眼神。</p></div>
+          <div data-cue="20"><time>01:23.447</time><p>把保证交给两个具体的人。来访证在这一拍进入视野。</p></div>
+          <div data-cue="21"><time>01:26.144</time><p>从证件抬头看屋内，才明白刚才在哪里。</p></div>
+          <div data-cue="22"><time>01:28.856</time><p>让目光被屏幕里的她接住，下一步就能换到她那边。</p></div>
+        </details><details class="trace cuts"><summary>逐镜回看<span>04</span></summary>
+          <div data-shot="25" id="shot-25"><a href="#shot-25" aria-label="镜头 25"><time>01:13.633</time><small>#04418</small></a><p>穿过零形的神经束，先看清一个完整的人。</p></div>
+          <div data-shot="26" id="shot-26"><a href="#shot-26" aria-label="镜头 26"><time>01:15.400</time><small>#04524</small></a><p>沿肖像边缘拆成晶片，给分流留下可追踪的方向。</p></div>
+          <div data-shot="27" id="shot-27"><a href="#shot-27" aria-label="镜头 27"><time>01:19.667</time><small>#04780</small></a><p>两路信号进入读出器。波形先到，人像稍晚一点。</p></div>
+          <div data-shot="28" id="shot-28"><a href="#shot-28" aria-label="镜头 28"><time>01:23.450</time><small>#05007</small></a><p>低头看见来访证，再从并排的肩膀之间看向屏幕。</p></div>
+        </details></div>
+      </div>
+      <figure class="frames "><div class="strip count-4"><img loading="lazy" decoding="async" src="plates/essay-4206.webp" width="1312" height="738" alt="蓝色光丝逐渐并入同一束。"><img loading="lazy" decoding="async" src="plates/essay-4362.webp" width="1312" height="738" alt="神经束中间留出一个发光的零。"><img loading="lazy" decoding="async" src="plates/essay-4563.webp" width="1312" height="738" alt="晶片从中心散到画面四周。"><img loading="lazy" decoding="async" src="plates/essay-4754.webp" width="1312" height="738" alt="两股不同颜色的光进入并排的端口。"></div><figcaption>顺着路口汇成的那一束光，穿过零，看它散开，再一分为二。</figcaption></figure>
+    </section>
+    <section class="chapter" id="aperture" data-frame="5457" aria-labelledby="heading-aperture">
+      <div class="chapter-label"><header class="chap-head">
+        <p class="stamp"><span>07</span><time>01:30.950</time></p>
+        <h2 id="heading-aperture">坐在屏幕的<br>哪一边？</h2>
+        <p class="listening"><small>听到这里</small>时间要重新开始。歌手把「再一次」和真正的「开始」隔开了五秒多。</p>
+      </header></div>
+      <div class="story">
+        <div class="prose">
+          <p>冈部已经叫出了她的名字。还差五秒多，她才开口。这几秒里，吉他先重重地落了一下，后面的音挨得更近，单独听每一下，力度反而轻了些。</p>
+          <p>有一版，我让镜头从冈部肩膀切到她的手，再切回脸。每一下都对得上，眼睛却得跟着吉他到处找人。你说太跳了，想从屏幕上的 Amadeus 进去，等那句「开始」落下来，再回到现实里。回来的时候，对面该坐着冈部和真帆。</p>
+          <p>我给会谈室放了一排书柜。你提醒我，那是保密的房间，回去看看原画。我撤掉书柜，只留一堵空旷的白墙、一张桌子，按正面立绘摆好两个人。你又补了一点。这个房间得真的在隧道尽头。</p>
+          <p>我于是从桌面往回搭。先在显示器上方找好摄像头，再把三角支架、存储板和神经纤维排进机头后面。那阵密集的拨弦，刚好够我们从这些东西中间穿过去。光圈本来一直开着，两张脸从她脸上透了出来。我让九片叶片晚一点打开，先给她一点时间看见自己。</p>
+        </div>
+
+        <div class="traces"><details class="trace lyrics"><summary>人声起点与画面<span>02</span></summary>
+          <div data-cue="23"><time>01:30.951</time><p>把这个拖长的音当作路程。先认清瞳孔，再沿着神经纤维往前。</p></div>
+          <div data-cue="24"><time>01:36.441</time><p>九片叶片已经让开。声音落下，正好看清桌子对面的人。</p></div>
+        </details><details class="trace cuts"><summary>逐镜回看<span>02</span></summary>
+          <div data-shot="29" id="shot-29"><a href="#shot-29" aria-label="镜头 29"><time>01:30.950</time><small>#05457</small></a><p>从屏幕上的眼睛直推。让耳朵跟着拨弦走，眼睛始终看着光阑的中心。</p></div>
+          <div data-shot="30" id="shot-30"><a href="#shot-30" aria-label="镜头 30"><time>01:36.433</time><small>#05786</small></a><p>镜圈退到视野外。两个来访者坐在对面，屏幕下沿开始打出问候。</p></div>
+        </details></div>
+      </div>
+      <figure aria-labelledby="scope-caption" class="scope">
+<div class="viewer">
+<img alt="从镜头内部望出去，张开的机械光圈后有一张桌子和两把椅子" height="594" id="gate-frame" loading="lazy" src="plates/gate-5755.webp" width="1056"/>
+<div class="viewer-top"><span class="mono" id="gate-time">01:35.917</span><span class="mono" id="gate-position">镜内 22.769 mm</span></div>
+<div hidden="" id="load-note" role="status"></div>
+</div>
+<div class="enhanced">
+<div class="control-strip">
+<button class="action" id="gate-play" title="四分之一速" type="button">慢放</button>
+<button aria-label="上一帧" class="nudge" id="prev" type="button">−</button>
+<label class="range"><span class="sr">逐帧穿过光圈</span><input id="gate-range" max="5799" min="5724" step="1" type="range" value="5755"/></label>
+<button aria-label="下一帧" class="nudge" id="next" type="button">＋</button>
+<output class="mono" for="gate-range" id="gate-read">#05755</output>
+</div>
+<div aria-label="光阑关键帧" class="cue-row">
+<button data-to="5724" type="button">合拢</button>
+<button aria-pressed="true" data-to="5755" type="button">看见座椅</button>
+<button data-to="5782" type="button">穿过前一帧</button>
+<button data-to="5783" type="button">穿过后一帧</button>
+<button data-to="5799" type="button">到达房间</button>
+</div>
+</div>
+<figcaption id="scope-caption">76 帧无声试镜。<span class="enhanced">拖动画面或进度条，也可以选中进度条，用左右键单步查看。</span>右上角是机位到光阑平面的轴向距离。人物隐去后，椅背的边缘更容易看清。</figcaption>
+</figure>
       <div class="after-scope">
-        <figure class="reverse">
-          <img src="plates/optics.webp" loading="lazy" width="2560" height="1440" alt="从座位一侧看回去，橙色的细环映在摄像头的镜片上">
-          <figcaption>从桌子这一侧回望，整条隧道只剩一枚小小的镜头。</figcaption>
-        </figure>
-        <div class="prose">
-          <p>穿过去的那一帧，其实没什么好看的。边上的黑圈早就退出了画面，两把椅子只大了一点点。正因为这一下几乎看不见，我才相信她和他们待在同一个房间里。</p>
-          <p>冈部知道她会怎么叫他，知道哪句话能把她惹恼。可从这只刚睁开的眼睛望出去，桌子对面只是两位来访者。</p>
-        </div>
-        <p class="pull">他已经想念了她那么久。<br>她刚要开口说，初次见面。</p>
-      </div>
+<figure class="reverse">
+<img alt="从座位一侧看回去，橙色的细环映在摄像头的镜片上" height="1440" loading="lazy" src="plates/optics.webp" width="2560"/>
+<figcaption>从桌子这一侧回望，整条隧道只剩一枚小小的镜头。</figcaption>
+</figure>
+<div class="prose">
+<p>穿过去的那一帧，其实没什么好看的。边上的黑圈早就退出了画面，两把椅子只大了一点点。正因为这一下几乎看不见，我才相信她和他们待在同一个房间里。</p>
+<p>冈部知道她会怎么叫他，知道哪句话能把她惹恼。可从这只刚睁开的眼睛望出去，桌子对面只是两位来访者。</p>
+</div>
+<p class="pull">他已经想念了她那么久。<br/>她刚要开口说，初次见面。</p>
+</div>
     </section>
-
-    <section class="chapter" id="coffee" data-frame="6529">
-      <header class="chap-head">
-        <p class="stamp"><span>04</span><time>01:48.817</time></p>
-        <h2>多画了一页，<br>弄丢一张桌子</h2>
-      </header>
+    <section class="chapter" id="coffee" data-frame="5929" aria-labelledby="heading-coffee">
+      <div class="chapter-label"><header class="chap-head">
+        <p class="stamp"><span>08</span><time>01:38.817</time></p>
+        <h2 id="heading-coffee">多画了一页，<br>弄丢一张桌子</h2>
+        <p class="listening"><small>听到这里</small>歌里说，另一套公式可以抵消一段珍贵的记忆。我想在一张桌上看见两种不同的答案。</p>
+      </header></div>
       <div class="story">
         <div class="prose">
-          <p>原先的右页上，光线弯向事件视界，圆心里是红莉栖的眼睛。左边空着。监修想让真帆也能在那儿写下自己的推演。</p>
-          <p>我换掉了整本书。新做的翻页很显眼，还给两杯咖啡各拍了一个特写。等右边那杯出现，观众得重新找一遍红莉栖。花了不少时间和 token，结果连两个人坐在同一张桌前的感觉也没了。</p>
-          <p>于是把书和杯子都换了回去。第一次离开咖啡液面，桌上的合照才露出一角，旧册子就顺着装订环翻开。等镜头再次回来，两只杯子都留在画面里。</p>
+          <p>镜片里的亮环变成杯沿，桌上的合照浮出来。你先嫌这张照片切得太碎，后来又嫌它停得太久。两次我都改了镜头的长短，直到我注意到，真帆和红莉栖面前的杯子印着不同的图案。人离开了，杯子还可以留一会儿。</p>
+          <p>原先右页有一幅事件视界的图，红莉栖的眼睛就落在圆心里。你想给真帆也留一页。我干脆换了整本书，给两只杯子各拍了一个特写，连右边那只眼睛也挪了位置。</p>
+          <p>你让我退回上一版。我又多问了一次，想保住两只杯子的新拍法。结果连杯子也一起撤了。</p>
+          <p>这是整支片里我花得最冤的一笔工夫。你想让人同时看见两套推演。我把两个人分开拍得那么仔细，恰好拿掉了「同时」。</p>
+          <p>还有个误会，桌面前后一共出现两次。我以为讲到公式才该翻页。你选了第一次。刚从咖啡液面抬头，合照露出一角，那本旧册子就该沿装订环翻开。等下一次回来，左杯里的真帆闭上眼，记忆在左页分成两种回应。右边的红莉栖还睁着眼睛，光线仍然弯向原来的圆心。</p>
         </div>
-      </div>
-      <figure class="diptych">
-        <img src="plates/coffee.webp" loading="lazy" width="1728" height="972" alt="斜看木桌，纸杯上分别印着咖啡豆和花朵">
-        <img src="plates/overhead.webp" loading="lazy" width="1728" height="972" alt="俯视同一张桌子，深浅不同的两杯咖啡并排摆放">
-        <figcaption>把合照、书页和眼睛暂时拿开，单看两个杯口如何从椭圆变成圆。</figcaption>
-      </figure>
-      <div class="after-coffee prose">
-        <p>左杯里，真帆闭上眼，一段记忆在纸上分成两条路。右杯里，红莉栖还睁着眼睛。两个人各自想到了哪里，看一眼就够了。</p>
-        <p>这次返工以后，我在做新镜头之前，开始把舍不得动的几帧也挑出来。遇到一条意见，先看清楚它要保住什么。</p>
-      </div>
-    </section>
 
-    <section class="chapter" id="guitar" data-frame="13730">
-      <header class="chap-head">
-        <p class="stamp"><span>05</span><time>03:48.833</time></p>
-        <h2>把最后一声<br>吉他还给他</h2>
-      </header>
-      <div class="story prose">
-        <p>有一版，冈部终于回过头来，音乐已经结束了。我舍不得剪他的镜头，结果把最想让人看见的人留在了歌外面。</p>
-        <p>我从前面的城市和手机里借回一点时间，让他在歌还响着的时候回头。和红莉栖一样，镜头从眼睛进去。这回，眼前转着铜色齿轮，最后一个读数从头顶过去。</p>
-        <p>直到最后半秒，光才猛地拉长，缩成一点。下一帧，吉他收住，歌名出现。</p>
+        <div class="traces"><details class="trace lyrics"><summary>人声起点与画面<span>03</span></summary>
+          <div data-cue="25"><time>01:42.700</time><p>合照这时成为主角。提前翻开书，避免抢走这一拍。</p></div>
+          <div data-cue="26"><time>01:48.025</time><p>两杯倒影落向不同的纸页。真帆终于有了和红莉栖一样大的位置。</p></div>
+          <div data-cue="27"><time>01:50.760</time><p>留意哪一只眼睛闭上，哪一边的光仍在走。</p></div>
+        </details><details class="trace cuts"><summary>逐镜回看<span>04</span></summary>
+          <div data-shot="31" id="shot-31"><a href="#shot-31" aria-label="镜头 31"><time>01:38.817</time><small>#05929</small></a><p>镜片与杯沿重合。第 6040 帧开始翻页，第 6112 帧纸张落定。</p></div>
+          <div data-shot="32" id="shot-32"><a href="#shot-32" aria-label="镜头 32"><time>01:42.700</time><small>#06162</small></a><p>沿书脊移到桌上的合照。两个人共用一张桌子。</p></div>
+          <div data-shot="33" id="shot-33"><a href="#shot-33" aria-label="镜头 33"><time>01:44.233</time><small>#06254</small></a><p>从合照回到两个杯口，左边的倒影先闭眼。</p></div>
+          <div data-shot="34" id="shot-34"><a href="#shot-34" aria-label="镜头 34"><time>01:47.383</time><small>#06443</small></a><p>两个圆同时落到纸上。左页画记忆的分岔，右页画光的偏折。</p></div>
+        </details></div>
+      </div>
+      <figure class="frames "><div class="strip count-3"><img loading="lazy" decoding="async" src="plates/essay-6108.webp" width="1312" height="738" alt="装订册在两个纸杯之间翻开，杯子隔桌相望。"><img loading="lazy" decoding="async" src="plates/coffee.webp" width="1728" height="972" alt="斜看桌面，两只纸杯的杯沿都是椭圆。"><img loading="lazy" decoding="async" src="plates/overhead.webp" width="1728" height="972" alt="从上方看，两只杯沿成了并排的圆。"></div><figcaption>从合照刚出现时翻开的册子，到第二次回到桌前。两个杯口从椭圆变成圆，始终能看清它们之间的距离。</figcaption></figure>
+    </section>
+    <section class="chapter" id="horizon" data-frame="6813" aria-labelledby="heading-horizon">
+      <div class="chapter-label"><header class="chap-head">
+        <p class="stamp"><span>09</span><time>01:53.550</time></p>
+        <h2 id="heading-horizon">两条路只碰到<br>一个点</h2>
+        <p class="listening"><small>听到这里</small>第一回改写的是雨声。这一回，要改写的已经是两个人之间的边界。</p>
+      </header></div>
+      <div class="story">
+        <div class="prose">
+          <p>你提议把真帆和红莉栖各自的思路引到后面的事件视界。我想试试，纸上画的圆能不能自己站起来。笔尖画到边缘，直线弯过去，一圈光慢慢从纸面抬起。两张底片顺着弧线分开。</p>
+          <p>沿着一条路看，红莉栖还在。换一条，留在眼前的是真由理。我把两种结果各放在一个光锥里。那段路最窄的地方，两个尖端只碰到同一个点。往前走一点，能见到的人又不一样了。</p>
+          <p>左页的分岔和右页的引力图是我们给这首歌画的联想。把两种理论画在一起，是想让观众体验一次很小的为难。两边都想看清，眼睛却只能选一边。</p>
+        </div>
+
+        <div class="traces"><details class="trace lyrics"><summary>人声起点与画面<span>03</span></summary>
+          <div data-cue="28"><time>01:53.545</time><p>让笔迹有厚度。光环离纸，刚好接上这一句的抬头。</p></div>
+          <div data-cue="29"><time>01:58.920</time><p>两个世界都看得见了，可供两边重合的位置已经很少。</p></div>
+          <div data-cue="30"><time>02:01.865</time><p>穿过尖端再回头想，刚才两张画还能不能叠回去。</p></div>
+        </details><details class="trace cuts"><summary>逐镜回看<span>04</span></summary>
+          <div data-shot="35" id="shot-35"><a href="#shot-35" aria-label="镜头 35"><time>01:53.550</time><small>#06813</small></a><p>纸面上一条光路在圆边偏折，光环从墨迹里立起来。</p></div>
+          <div data-shot="36" id="shot-36"><a href="#shot-36" aria-label="镜头 36"><time>01:55.633</time><small>#06938</small></a><p>两张底片分别落到 α 和 β 两侧。</p></div>
+          <div data-shot="37" id="shot-37"><a href="#shot-37" aria-label="镜头 37"><time>01:57.833</time><small>#07070</small></a><p>底片沿着轨道分开，留下共同经过的位置。</p></div>
+          <div data-shot="38" id="shot-38"><a href="#shot-38" aria-label="镜头 38"><time>01:59.117</time><small>#07147</small></a><p>从两个光锥唯一接触的地方穿过去。</p></div>
+        </details></div>
+      </div>
+      <figure class="frames "><div class="strip count-4"><img loading="lazy" decoding="async" src="plates/essay-6560.webp" width="1312" height="738" alt="笔记右页的手绘轨道。"><img loading="lazy" decoding="async" src="plates/essay-6758.webp" width="1312" height="738" alt="一条线靠近圆心之后开始弯折。"><img loading="lazy" decoding="async" src="plates/essay-6888.webp" width="1312" height="738" alt="线条从纸上升起，变成一圈发光的圆。"><img loading="lazy" decoding="async" src="plates/essay-7302.webp" width="1312" height="738" alt="红蓝光线朝一点收束，再次分开。"></div><figcaption>一条弯下去的红线，一圈离开纸面的光，两段只能相遇一次的轨迹。</figcaption></figure>
+    </section>
+    <section class="chapter" id="album" data-frame="7435" aria-labelledby="heading-album">
+      <div class="chapter-label"><header class="chap-head">
+        <p class="stamp"><span>10</span><time>02:03.917</time></p>
+        <h2 id="heading-album">绕过真帆的<br>手腕</h2>
+        <p class="listening"><small>听到这里</small>盒子又出现了。上一回装着天空，这一回装着爱。歌里形容的那段距离，近到伸手就能碰见，远到要换一个世界才能抵达。</p>
+      </header></div>
+      <div class="story">
+        <div class="prose">
+          <p>我把刚才那张咖啡合照又洗了一张，收进纪念夹里。翻到背面，Salieri 的签名还在。下一眼，桌上只剩下两个杯子。第一回看片时，你未必记得杯子上的花纹。我希望这一次，你会认出是谁的杯子。</p>
+          <p>翻过一页，真帆的手又回到眼前。有人拿枪对着她，电脑就在她手边。初剪从这张画直接切进了系统界面。你在 02:10.250 叫停，让我试着把人从纸面上分出来，在照片内部搭一个房间，走到那台电脑跟前再说。</p>
+          <p>第一次摆好桌子，一转弯，桌沿就把屏幕挡了个严实。我对着原画里显示屏的四个角，重新找了一遍铰链的位置。贴着桌面，绕过真帆的手腕，终于能读清那几行德语了。</p>
+          <p>删除时有一句德语，这件事也是你先想起来的。替她把那句话留住之后，我才意识到这几秒的残忍。我们费了这么大劲往前凑，近得连液晶的像素都能数清，刚好赶上看系统报告，她已经被删掉了。</p>
+        </div>
+
+        <div class="traces"><details class="trace lyrics"><summary>人声起点与画面<span>04</span></summary>
+          <div data-cue="31"><time>02:03.910</time><p>唱法又回到第一段，镜头也找到另一只盒子。</p></div>
+          <div data-cue="32"><time>02:06.280</time><p>这一次缺席的人有名字，连签字都还留着。</p></div>
+          <div data-cue="33"><time>02:09.160</time><p>把平面上的手腕变成一件必须绕过去的东西。</p></div>
+          <div data-cue="34"><time>02:11.660</time><p>离电脑近到能看见像素，离想见的人却更远了。</p></div>
+        </details><details class="trace cuts"><summary>逐镜回看<span>04</span></summary>
+          <div data-shot="39" id="shot-39"><a href="#shot-39" aria-label="镜头 39"><time>02:03.917</time><small>#07435</small></a><p>把咖啡合照收进纪念夹，翻到签字那面，再看空桌。</p></div>
+          <div data-shot="40" id="shot-40"><a href="#shot-40" aria-label="镜头 40"><time>02:09.167</time><small>#07750</small></a><p>人物从相纸里分出前后，视线绕开手腕，压到桌面高度。</p></div>
+          <div data-shot="41" id="shot-41"><a href="#shot-41" aria-label="镜头 41"><time>02:11.100</time><small>#07866</small></a><p>正对电脑，等德语口令亮完，倒数归零。</p></div>
+          <div data-shot="42" id="shot-42"><a href="#shot-42" aria-label="镜头 42"><time>02:13.483</time><small>#08009</small></a><p>删除回执停留在液晶点阵上。断纹错开，背光照出另一张底片。</p></div>
+        </details></div>
+      </div>
+      <figure class="frames "><div class="strip count-2"><img loading="lazy" decoding="async" src="plates/essay-7533.webp" width="1312" height="738" alt="打开的抽屉里，两只照片夹并排放着。"><img loading="lazy" decoding="async" src="plates/essay-7868.webp" width="1312" height="738" alt="从桌面抬头看笔记本，显示屏和键盘在暗处相接。"></div><figcaption>左边是收藏合照的抽屉，右边是重新找过铰链位置的电脑。中间那一段路，得从照片里走。</figcaption></figure>
+    </section>
+    <section class="chapter" id="paper" data-frame="8089" aria-labelledby="heading-paper">
+      <div class="chapter-label"><header class="chap-head">
+        <p class="stamp"><span>11</span><time>02:14.817</time></p>
+        <h2 id="heading-paper">纸飞机漏掉了<br>一样东西</h2>
+        <p class="listening"><small>听到这里</small>歌声把改写世界的人形容得像个贪玩的孩子。第一次能骗过神的是逻辑，这一次，靠的是编出来的故事。</p>
+      </header></div>
+      <div class="story">
+        <div class="prose">
+          <p>我原来在这里放了一张单程车票。票上印了两个很大的字，片道。我想把回不来的意思钉死。你看完没明白这张票跟歌有什么关系，叫我回去听听这几句。我漏听了一个特别轻的意思，天真。</p>
+          <p>于是把电脑的背光借来当灯箱，让天台在底片上慢慢显影。一架纸飞机蹭过去，把那么大一台时间机器擦得干干净净。我故意漏掉地上的影子。纸飞机走远了，影子还留在那里，像小孩扯了个谎，没留意自己的脚尖露在门外。</p>
+          <p>等影子也消失，连我自己都快信了，纸角忽然卷起来。机器就在纸底下，舱门近得一步就能跨进去。</p>
+        </div>
+
+        <div class="traces"><details class="trace lyrics"><summary>人声起点与画面<span>03</span></summary>
+          <div data-cue="35"><time>02:14.820</time><p>让删除的背光变成显影的光。屏幕内的动作延续到另一张纸上。</p></div>
+          <div data-cue="36"><time>02:17.970</time><p>派一架纸飞机去做这么大的事，动作越轻巧越好。</p></div>
+          <div data-cue="37"><time>02:20.680</time><p>翻起一个角，上一句做的手脚当场露馅。</p></div>
+        </details><details class="trace cuts"><summary>逐镜回看<span>02</span></summary>
+          <div data-shot="43" id="shot-43"><a href="#shot-43" aria-label="镜头 43"><time>02:14.817</time><small>#08089</small></a><p>让纸飞机先擦掉机身，把最后一点破绽留在地面。</p></div>
+          <div data-shot="44" id="shot-44"><a href="#shot-44" aria-label="镜头 44"><time>02:20.683</time><small>#08441</small></a><p>把照片卷起一角。空出来的地方，恰好放得下真实的舱门。</p></div>
+        </details></div>
+      </div>
+
+    </section>
+    <section class="chapter" id="train" data-frame="8593" aria-labelledby="heading-train">
+      <div class="chapter-label"><header class="chap-head">
+        <p class="stamp"><span>12</span><time>02:23.217</time></p>
+        <h2 id="heading-train">这次，列车<br>要开过去</h2>
+        <p class="listening"><small>听到这里</small>第二次赴约，多了一声报时。第一次在路口错开，这回还有机会赶上。听见钟响之后，才该开门，才轮到光把人包起来。</p>
+      </header></div>
+      <div class="story">
+        <div class="prose">
+          <p>我把舱门打开，往后一退，换了个角度飞向列车。你问我这一趟究竟要去哪儿。我干脆把追车整段剪掉了。改成先看站名，再等车门打开。人上了车，夕阳把车窗照白。再看一遍，你惦记的偏偏是原来那道快门。</p>
+          <p>我这才分清你喜欢的和你嫌多余的。你想坐在一列会冲进光里的车上。我却在离开时间机器以后，带着你绕到旁边去看车长什么样。</p>
+          <p>你建议从舱里直接穿过去，快到身边的景物都变形。于是我让一个小光点先跑出去，撞上站钟的秒针。报时一到，山手线掠过身边。沿着一扇扇车窗追到车头，原来那道机械快门已经在高架尽头打开了。</p>
+          <p>你还认出了早先那列电车不太像日本的车。这回我们照着山手线 E231 系 500 番台改。绿色腰带从窗下经过，车内的吊环一只一只往后退。越靠近那团亮光，楼群和轨道拉得越长，车窗却还保持着原来的比例。眼睛能牢牢抓住一样东西，才知道周围退得有多快。</p>
+        </div>
+
+        <div class="traces"><details class="trace lyrics"><summary>人声起点与画面<span>05</span></summary>
+          <div data-cue="38"><time>02:23.210</time><p>第二次赴约，摄影机从这里开始一直往前走。</p></div>
+          <div data-cue="39"><time>02:26.358</time><p>让站钟接住舱里的光点，先有报时，才有车经过。</p></div>
+          <div data-cue="40"><time>02:29.784</time><p>从两扇门里挑了一扇，把开门的重音留给轨道尽头的快门。</p></div>
+          <div data-cue="41"><time>02:32.824</time><p>车头仍能辨认，远处的建筑先被光拉开。</p></div>
+          <div data-cue="42"><time>02:35.098</time><p>白色占满视野，给下一句腾出整块屋顶。</p></div>
+        </details><details class="trace cuts"><summary>逐镜回看<span>04</span></summary>
+          <div data-shot="45" id="shot-45"><a href="#shot-45" aria-label="镜头 45"><time>02:23.217</time><small>#08593</small></a><p>从舱内向前，光点落到站钟上，秒针替它走完最后一小段。</p></div>
+          <div data-shot="46" id="shot-46"><a href="#shot-46" aria-label="镜头 46"><time>02:26.350</time><small>#08781</small></a><p>报时。先看见车头的绿色腰带，转到近处的侧窗。</p></div>
+          <div data-shot="47" id="shot-47"><a href="#shot-47" aria-label="镜头 47"><time>02:29.783</time><small>#08987</small></a><p>沿车窗追上去，高架尽头的快门打开。</p></div>
+          <div data-shot="48" id="shot-48"><a href="#shot-48" aria-label="镜头 48"><time>02:32.817</time><small>#09169</small></a><p>加快列车，拉开两侧街景，让车身和吊环保持原样。</p></div>
+        </details></div>
+      </div>
+      <figure class="frames "><div class="strip count-4"><img loading="lazy" decoding="async" src="plates/essay-8785.webp" width="1312" height="738" alt="站钟和远处开来的列车。"><img loading="lazy" decoding="async" src="plates/essay-8911.webp" width="1312" height="738" alt="迎面驶来的列车，车头有两道绿色。"><img loading="lazy" decoding="async" src="plates/essay-9006.webp" width="1312" height="738" alt="正对车窗，可以看见里面垂下的一排吊环。"><img loading="lazy" decoding="async" src="plates/essay-9155.webp" width="1312" height="738" alt="越过高架，在日光下沿轨道往前。"></div><figcaption>站钟、车头、车窗和出站后的高架。四个机位都在往同一个方向送人。</figcaption></figure>
+    </section>
+    <section class="chapter" id="rooftop" data-frame="9412" aria-labelledby="heading-rooftop">
+      <div class="chapter-label"><header class="chap-head">
+        <p class="stamp"><span>13</span><time>02:36.867</time></p>
+        <h2 id="heading-rooftop">先听见笑，<br>再认出她</h2>
+        <p class="listening"><small>听到这里</small>歌里从奇迹唱到命运，给前面那个词的时间还不到一秒。等轻快的笑意传过来，人还在半路上。</p>
+      </header></div>
+      <div class="story">
+        <div class="prose">
+          <p>有一版从白光里出来，迎面就是铃羽手里的手机。短短一拍，我让人忙着辨认一封邮件。你喜欢沿舷梯登上时间机器的想法，也指出我选错了一张 CG。我没有足够的依据把画里的人认作椎名篝，那张图撤了。</p>
+          <p>按我早先的习惯，唱到笑声，就该在那个音上给真由理一张笑脸。可从列车上跳到一个人的脸上，前面赶的路仿佛一下子全白走了。我把最后这段路交还给观众。</p>
+          <p>光一退，先认出屋顶上的时间机器。耳朵已经听见笑意，眼前却还有几级台阶要爬。顺着两边的扶手抬起头，才看见真由理。她睁着眼睛。过了一会儿，眼睛弯起来，笑了。</p>
+        </div>
+
+        <div class="traces"><details class="trace lyrics"><summary>人声起点与画面<span>05</span></summary>
+          <div data-cue="43"><time>02:36.860</time><p>不到一秒钟，不再塞进需要辨认的文字。</p></div>
+          <div data-cue="44"><time>02:37.790</time><p>一片白光里先出现一个可以走上去的地方。</p></div>
+          <div data-cue="45"><time>02:40.150</time><p>笑意先到，视线还在顺着扶手往上爬。</p></div>
+          <div data-cue="46"><time>02:43.320</time><p>留给真由理一次完整的表情变化。</p></div>
+          <div data-cue="47"><time>02:46.090</time><p>画面侧边开始让出空间。下一个要一起出发的人来了。</p></div>
+        </details><details class="trace cuts"><summary>逐镜回看<span>03</span></summary>
+          <div data-shot="49" id="shot-49"><a href="#shot-49" aria-label="镜头 49"><time>02:36.867</time><small>#09412</small></a><p>让光退到屋顶之外，认出舷梯的位置。</p></div>
+          <div data-shot="50" id="shot-50"><a href="#shot-50" aria-label="镜头 50"><time>02:39.150</time><small>#09549</small></a><p>从两侧扶手之间抬起头，先见到敞开的舱门。</p></div>
+          <div data-shot="51" id="shot-51"><a href="#shot-51" aria-label="镜头 51"><time>02:43.317</time><small>#09799</small></a><p>看完真由理由睁眼到微笑的过程，在旁边给铃羽留出一席。</p></div>
+        </details></div>
+      </div>
+
+    </section>
+    <section class="chapter" id="seam" data-frame="10096" aria-labelledby="heading-seam">
+      <div class="chapter-label"><header class="chap-head">
+        <p class="stamp"><span>14</span><time>02:48.267</time></p>
+        <h2 id="heading-seam">只转中间<br>那条金线</h2>
+        <p class="listening"><small>听到这里</small>又一次，歌手把一句话分两次唱。前半句给相伴的人，后半句给她们离开之后的空天台。</p>
+      </header></div>
+      <div class="story">
+        <div class="prose">
+          <p>真由理已经坐进机舱。铃羽还在看父亲的邮件。我把两个时刻并排放在一起，下一拍直接跳回天台。你要我抓住中间那条金线，把并排的两幅画分成斜着的上下两幅，再往两边退开。</p>
+          <p>我先转了两张图。你要保留画面填满屏幕的感觉，图本身得摆正。我又让画面跟着分界线轻轻挪了点儿。你仍然看得出两张脸在发颤。麻烦的是，停在哪一帧看，她们都好端端的。</p>
+          <p>最后从两个人并排站稳开始，我把取景和取样的时刻一起锁住。金线转过来，短暂停了十二帧，两幅画才一上一下分开。缝里先露出来的，是正在收回去的舷梯。等歌里那个人的时间终于重新走起来，眼前的天台空了。</p>
+        </div>
+
+        <div class="traces"><details class="trace lyrics"><summary>人声起点与画面<span>02</span></summary>
+          <div data-cue="48"><time>02:48.270</time><p>两幅画都稳住，转线。停住的节拍交给她们两个人。</p></div>
+          <div data-cue="49"><time>02:53.470</time><p>把真正动身的那一刻藏起来，让人看见她们走后的天台。</p></div>
+        </details><details class="trace cuts"><summary>逐镜回看<span>03</span></summary>
+          <div data-shot="52" id="shot-52"><a href="#shot-52" aria-label="镜头 52"><time>02:48.267</time><small>#10096</small></a><p>从第 10096 帧起固定两张图。第 10129 帧开始转动金线，直到第 10175 帧。</p></div>
+          <div data-shot="53" id="shot-53"><a href="#shot-53" aria-label="镜头 53"><time>02:49.767</time><small>#10186</small></a><p>第 10187 帧开始往上和往下直退。收梯动作从缝里露出来。</p></div>
+          <div data-shot="54" id="shot-54"><a href="#shot-54" aria-label="镜头 54"><time>02:53.467</time><small>#10408</small></a><p>两个人已经出发。把刚才有人站着的位置空出来。</p></div>
+        </details></div>
+      </div>
+      <figure class="motion enhanced" id="seam-example" aria-labelledby="seam-caption">
+      <canvas id="seam-study" width="1056" height="594" aria-label="拖动金线分幅，留意两边的齿轮和镜片。"></canvas>
+      <div class="control-strip">
+        <button type="button" class="action" id="seam-play">慢放分幅</button>
+        <label class="range"><span class="sr">拖动金线分幅，留意两边的齿轮和镜片。</span><input type="range" id="seam-range" min="10096" max="10229" step="1" value="10158"></label>
+        <output class="mono" id="seam-read" for="seam-range">#10158</output>
+      </div>
+      <div class="cue-row"><button type="button" data-moment="10096" aria-pressed="false">并排</button><button type="button" data-moment="10152" aria-pressed="false">只转金线</button><button type="button" data-moment="10175" aria-pressed="false">停住</button><button type="button" data-moment="10187" aria-pressed="false">起步</button><button type="button" data-moment="10208" aria-pressed="false">退开</button></div>
+      <figcaption id="seam-caption">拿两条隧道代替两张脸，底下放一片暮色。沿用成片中金线的角度和退场曲线。盯着画面边缘的齿轮，分界线转完以前，它一直待在原地。</figcaption>
+      <p role="status" id="seam-error" class="note" hidden></p>
+    </figure>
+    </section>
+    <section class="chapter" id="numbers" data-frame="10679" aria-labelledby="heading-numbers">
+      <div class="chapter-label"><header class="chap-head">
+        <p class="stamp"><span>15</span><time>02:57.983</time></p>
+        <h2 id="heading-numbers">你把数字<br>逐个对过吗</h2>
+        <p class="listening"><small>间奏</small>间奏里没有人声。前面那句刚说时间重新开始，眼前的年份却开始往回走。</p>
+      </header></div>
+      <div class="story">
+        <div class="prose">
+          <p>从 2036 拨回 2025，我本来带着摄影机绕数字齿轮转，转得人发晕。下一版收得太狠，连后面穿过分岔的速度也削掉了。你把这两处拆开来讲。齿轮前少晃一点，后面的光路照旧。还追问了一件事，辉光管上的数字，逐个对过吗？</p>
+          <p>我回到《0》的剧情脚本，沿着 β 世界线的两次变动，核出前后相接的三个值。你又提议，让对应的画面从外侧穿进来，到了再换数。这样，读数一动，就像仪器刚测完一个人的回忆。</p>
+          <p>冈部身边的房间扭曲起来，亮出 1.129848。屏幕里的 Amadeus 汇进管芯，变成 1.382733。最后是红莉栖开口问候的神情，停在 1.129954。把这些画面和数字放在一起，是我替冈部剪的一段回忆。你若只来得及认出最后一串也够了。它会在他回头的时候再亮一次。</p>
+        </div>
+        <figure class="frames inset"><div class="strip count-3"><img loading="lazy" decoding="async" src="plates/essay-10698.webp" width="1312" height="738" alt="齿轮中间显示年份 2036。"><img loading="lazy" decoding="async" src="plates/essay-10796.webp" width="1312" height="738" alt="年份正在回拨，字轮显示 2032。"><img loading="lazy" decoding="async" src="plates/essay-10950.webp" width="1312" height="738" alt="橙色导线指向百叶窗前的装置。"></div><figcaption>让年份往后退，让摄影机继续往前。</figcaption></figure>
+        <div class="traces"><details class="trace cuts"><summary>逐镜回看<span>03</span></summary>
+          <div data-shot="55" id="shot-55"><a href="#shot-55" aria-label="镜头 55"><time>02:57.983</time><small>#10679</small></a><p>字轮回拨。读清最后一年，再沿出线口加速。</p></div>
+          <div data-shot="56" id="shot-56"><a href="#shot-56" aria-label="镜头 56"><time>03:02.367</time><small>#10942</small></a><p>记忆从外侧穿过橙色的引线，先送到管脚。</p></div>
+          <div data-shot="57" id="shot-57"><a href="#shot-57" aria-label="镜头 57"><time>03:06.450</time><small>#11187</small></a><p>对应的画面到达以后再换读数。最后一次停在 1.129954。</p></div>
+        </details></div>
+      </div>
+      <figure class="frames "><div class="strip count-3"><img loading="lazy" decoding="async" src="plates/essay-11220.webp" width="1312" height="738" alt="第一组辉光管读数 1.129848。"><img loading="lazy" decoding="async" src="plates/essay-11288.webp" width="1312" height="738" alt="第二组辉光管读数 1.382733。"><img loading="lazy" decoding="async" src="plates/essay-11340.webp" width="1312" height="738" alt="第三组辉光管读数 1.129954。"></div><figcaption>拿掉世界线上的原画，只留下七只管子。可以沿着小数点，从左到右读三次。</figcaption></figure>
+    </section>
+    <section class="chapter" id="recording" data-frame="11388" aria-labelledby="heading-recording">
+      <div class="chapter-label"><header class="chap-head">
+        <p class="stamp"><span>16</span><time>03:09.800</time></p>
+        <h2 id="heading-recording">给十五年前<br>的自己</h2>
+        <p class="listening"><small>听到这里</small>又唱到微粒和重生。第一次我们从晶片里找回一张脸，最后一次，冈部亲自示范了一遍怎样把一个人保存下来。</p>
+      </header></div>
+      <div class="story">
+        <div class="prose">
+          <p>最后一遍唱起「我们」，我把这群人留在逆光里。回到 2025 年的录影现场，冈部站到摄录机前。按下录制键，指针动起来。唱到再生，刚才还站在面前的人，已经能在小小的取景屏里再活一遍。歌里要留住的那一点意识，在这里有了重量，可以缠上一卷磁带。</p>
+          <p>我一度把铃羽的邮件又放了一遍。你发现同一封信送了两次，要回早先那条从摄录机通往手机的红线。你还指定要拿掉一个很小的动作。灯就在眼前，别再往它跟前凑了。</p>
+          <p>这次我听进去了。取景刻线从两边合拢，读出灯由暗转亮，PLAY 变成 OUT。镜头守着原来的距离，灯旁边的端子一直在。转向那根线，等转录机的带轮停下来，才看清这次的收件人。2025 年的冈部，写给 2010 年的自己。</p>
+          <p>翻盖手机第一次打开，满屏噪声。我们在一分钟那里见过这种噪声。那一次，没有等到回答。这一次，再按一下，终于看清他的脸。</p>
+        </div>
+        <figure class="frames inset"><div class="strip count-2"><img loading="lazy" decoding="async" src="plates/essay-11568.webp" width="1312" height="738" alt="对面是架在三脚架上的摄录机。"><img loading="lazy" decoding="async" src="plates/essay-11777.webp" width="1312" height="738" alt="摄录机侧面的一枚红色按键。"></div><figcaption>先回到镜头前，再按下录制键。</figcaption></figure>
+        <div class="traces"><details class="trace lyrics"><summary>人声起点与画面<span>08</span></summary>
+          <div data-cue="50"><time>03:09.800</time><p>人声从密集的间奏里露出来，先看一眼站在一起的人。</p></div>
+          <div data-cue="51"><time>03:13.105</time><p>门又开了一次，这回穿过的是摄录机前后两个年份。</p></div>
+          <div data-cue="52"><time>03:16.154</time><p>同一段旋律，原来送走晶片的那一拍，换成按下录制键。</p></div>
+          <div data-cue="53"><time>03:18.621</time><p>回看的画面把刚录过的人送回来。</p></div>
+          <div data-cue="54"><time>03:20.284</time><p>只用刻线和一盏灯来证明读出开始了。视点留在原地。</p></div>
+          <div data-cue="55"><time>03:24.020</time><p>带轮收住，这份保证终于有了可以传递的形状。</p></div>
+          <div data-cue="56"><time>03:26.822</time><p>年份和收件人落定，同一个人站在时间的两头。</p></div>
+          <div data-cue="57"><time>03:29.576</time><p>第一次没读出来的手机，终于显出将来的自己。</p></div>
+        </details><details class="trace cuts"><summary>逐镜回看<span>06</span></summary>
+          <div data-shot="58" id="shot-58"><a href="#shot-58" aria-label="镜头 58"><time>03:09.800</time><small>#11388</small></a><p>留住逆光里的同伴，直到歌手把声音单独送出来。</p></div>
+          <div data-shot="59" id="shot-59"><a href="#shot-59" aria-label="镜头 59"><time>03:12.133</time><small>#11528</small></a><p>在 2025 年的摄录机前，把开口的时间给冈部。</p></div>
+          <div data-shot="60" id="shot-60"><a href="#shot-60" aria-label="镜头 60"><time>03:16.150</time><small>#11769</small></a><p>按下录制键，机内回看。让刻线在熄灭的灯上对齐，等它亮。</p></div>
+          <div data-shot="61" id="shot-61"><a href="#shot-61" aria-label="镜头 61"><time>03:20.950</time><small>#12057</small></a><p>只转向灯旁的输出端子，沿红线找转录机。</p></div>
+          <div data-shot="62" id="shot-62"><a href="#shot-62" aria-label="镜头 62"><time>03:24.017</time><small>#12241</small></a><p>带轮收住，录影上的落款交代收件人。</p></div>
+          <div data-shot="63" id="shot-63"><a href="#shot-63" aria-label="镜头 63"><time>03:26.817</time><small>#12409</small></a><p>在翻盖手机里先看一眼杂讯，第二次打开才得到影像。</p></div>
+        </details></div>
+      </div>
+      <figure class="frames "><div class="strip count-4"><img loading="lazy" decoding="async" src="plates/essay-12026.webp" width="1312" height="738" alt="取景刻线向红灯合拢。"><img loading="lazy" decoding="async" src="plates/essay-12125.webp" width="1312" height="738" alt="从红灯旁边的插口转向一根红线。"><img loading="lazy" decoding="async" src="plates/essay-12218.webp" width="1312" height="738" alt="机壳里两只并排的带轮。"><img loading="lazy" decoding="async" src="plates/essay-12563.webp" width="1312" height="738" alt="翻盖手机第一次读出的雪花纹。"></div><figcaption>红灯和旁边的输出口始终隔着同样的距离。跟着红线，经过带轮，走到第一次没能读出的屏幕。</figcaption></figure>
+    </section>
+    <section class="chapter" id="tower" data-frame="12699" aria-labelledby="heading-tower">
+      <div class="chapter-label"><header class="chap-head">
+        <p class="stamp"><span>17</span><time>03:31.650</time></p>
+        <h2 id="heading-tower">同一条街，<br>又走了一遍</h2>
+        <p class="listening"><small>听到这里</small>最后一个动词来得很迟。中间这五秒多，正好够一句话从一个人的手机走到另一个人的手机。</p>
+      </header></div>
+      <div class="story">
+        <div class="prose">
+          <p>我原先在路上放了一块晴天的牌子，想给开头的雨一个答复。你想把这段路留给信号。我找了根街边的电线杆。等你说起头顶那盏红灯，我才明白，你指的一直是屋顶那座塔。</p>
+          <p>还有一件事你没忘。既然白天的秋叶原已经搭好了，结尾为什么要换一座陌生的城市？</p>
+          <p>我把同一组楼房留到黄昏。白天，我们从高处往下看，红莉栖和冈部迎面走来。这回街上已经看不见他们了。声纹沿旧广播会馆黄招牌前的馈线向西，一点点抬起头。到全曲最后一次唱出开始，塔尖的红光亮起来。</p>
+          <p>要是在塔边画三道小弧，人只知道这里有信号。你提醒我，信号完全可以走得更远。于是我让整道波越过楼顶和桥面，在它经过的地方，玻璃一扇一扇地亮起来。</p>
+        </div>
+
+        <div class="traces"><details class="trace lyrics"><summary>人声起点与画面<span>02</span></summary>
+          <div data-cue="58"><time>03:31.650</time><p>给声纹五秒多，让这段路经过刚才走过的地方。</p></div>
+          <div data-cue="59"><time>03:37.195</time><p>塔尖发亮。人声停下后，信号还要再走一段才能抵达。</p></div>
+        </details><details class="trace cuts"><summary>逐镜回看<span>02</span></summary>
+          <div data-shot="64" id="shot-64"><a href="#shot-64" aria-label="镜头 64"><time>03:31.650</time><small>#12699</small></a><p>让声纹从手机走上馈线，循着旧广播会馆的黄招牌回到同一条街。</p></div>
+          <div data-shot="65" id="shot-65"><a href="#shot-65" aria-label="镜头 65"><time>03:37.200</time><small>#13032</small></a><p>从街沿仰望塔灯，跟着波前扫过桥面，直抵右下方举起的手机。</p></div>
+        </details></div>
+      </div>
+      <figure class="frames "><div class="strip count-2"><img loading="lazy" decoding="async" src="plates/essay-13255.webp" width="1312" height="738" alt="暮色中，塔尖的红灯高过四周的建筑。"><img loading="lazy" decoding="async" src="plates/essay-13305.webp" width="1312" height="738" alt="一束蓝色的信号扫过桥面和屋顶。"></div><figcaption>白天在街口低头看路，黄昏回到这里，得抬头追那道越过屋顶的信号。</figcaption></figure>
+    </section>
+    <section class="chapter" id="letter" data-frame="13308" aria-labelledby="heading-letter">
+      <div class="chapter-label"><header class="chap-head">
+        <p class="stamp"><span>18</span><time>03:41.800</time></p>
+        <h2 id="heading-letter">把信打开，<br>多用半秒</h2>
+        <p class="listening"><small>尾奏</small>人声已经停了。吉他还在往前走，我得趁它没收住，让这封信真正抵达。</p>
+      </header></div>
+      <div class="story">
+        <div class="prose">
+          <p>信号碰到屏幕左上角，收件箱亮起来。初剪我把黄色信封和备用电源的铭牌摆在同一个地方，切过去就算送到了。你觉得这一下很突兀，后面冈部回头，又好像比上一版更久了。</p>
+          <p>我特意把当时的两版拉到一起数过。都是 166 帧。我差一点就捧着这个数字去跟你争。可把前面的手机也放进来连看，眼睛还没来得及打开信，下一样东西就到了。到了冈部，反而有时间等他把一个已经做完的动作再做一遍。</p>
+          <p>那一轮，我从回望中间近乎不动的地方借了 28 帧，分给开信和抬头。信封掀开，在袋口读到 C204。抽出信纸，那几个字留在原处，旁边长出金属护角和螺丝。再往下看，给真由理和铃羽的备用电源已经在机舱里了。</p>
+        </div>
+        <figure class="frames inset "><div class="strip count-1"><img loading="lazy" decoding="async" src="plates/essay-13390.webp" width="1312" height="738" alt="信号塔旁，红色手机亮起一只黄色信封。"></div><figcaption>让这个小黄信封有足够的时间打开。下一件东西，已经藏在里面了。</figcaption></figure>
+        <div class="traces"><details class="trace cuts"><summary>逐镜回看<span>02</span></summary>
+          <div data-shot="66" id="shot-66"><a href="#shot-66" aria-label="镜头 66"><time>03:41.800</time><small>#13308</small></a><p>波前扫过玻璃和信号格，信封上盖掀起来，露出一行小字。</p></div>
+          <div data-shot="67" id="shot-67"><a href="#shot-67" aria-label="镜头 67"><time>03:43.400</time><small>#13404</small></a><p>把信抽出来，让 C204 留在原地，护角带出整块备用电源。</p></div>
+        </details></div>
+      </div>
+
+    </section>
+    <section class="chapter" id="guitar" data-frame="13541" aria-labelledby="heading-guitar">
+      <div class="chapter-label"><header class="chap-head">
+        <p class="stamp"><span>19</span><time>03:45.683</time></p>
+        <h2 id="heading-guitar">把最后一声<br>吉他还给他</h2>
+        <p class="listening"><small>尾奏</small>歌里最后说的是开始。对于听歌的人，时间只剩下这几秒。我们把它们交给冈部。</p>
+      </header></div>
+      <div class="story">
+        <div class="prose">
+          <p>很早的一版，音乐都收了，才轮到冈部。你坚持把他的回望放回吉他声里。前面能借的时间先借给他，最后一下就要见到曲名。</p>
+          <p>后来你想从冈部眼睛里进去，也从红莉栖眼睛里进去。我把两张原画卷成了光影隧道。各截一帧，我都挺喜欢。连起来看，两个人眼里的世界居然长得一样。</p>
+          <p>你提议给他们各搭一条路。我给红莉栖装上存储板和神经纤维。她睁眼，桌边坐着两个人。冈部眼里，齿轮咬合，铜轨分开。刚才那串 1.129954 又亮了一次。等它从头顶过去，我才照你的意思，把拉长的光影还给最后半秒。</p>
+          <p>这里连片名也闹过误会。我先按软件的接通标记想，接着又只留一行日文。你要的是这首歌的名字，还希望字出现以后，能有一点往两边分开的动作。第 13729 帧还剩一点光。下一帧，吉他落下，アマデウス 和 AMADEUS 从中心慢慢舒展开。</p>
+          <p>03:52，曲名往上挪了挪。最初给名单预留三秒，你想让它多停一会儿。于是两个人的名字在银幕上一起待了五秒。</p>
+        </div>
+
+        <div class="traces"><details class="trace cuts"><summary>逐镜回看<span>04</span></summary>
+          <div data-shot="68" id="shot-68"><a href="#shot-68" aria-label="镜头 68"><time>03:45.683</time><small>#13541</small></a><p>冈部回望。迎着他的眼睛往前，铜齿轮和管架从瞳孔中显出来。</p></div>
+          <div data-shot="69" id="shot-69"><a href="#shot-69" aria-label="镜头 69"><time>03:47.983</time><small>#13679</small></a><p>穿过 1.129954。读数离开以后才拉长余光，向一点收紧。</p></div>
+          <div data-shot="70" id="shot-70"><a href="#shot-70" aria-label="镜头 70"><time>03:48.833</time><small>#13730</small></a><p>第 13730 帧，最后一声吉他和日英曲名同时落下。字间距缓缓拉开。</p></div>
+          <div data-shot="71" id="shot-71"><a href="#shot-71" aria-label="镜头 71"><time>03:52.000</time><small>#13920</small></a><p>把曲名向上移，留五秒给歌曲原作与影像制作。03:57 收黑。</p></div>
+        </details></div>
+      </div>
+
+    </section>
+    <section class="postscript" id="postscript">
+      <header class="chap-head"><p class="stamp"><span>＋</span> 片后</p><h2>那些白花的工夫</h2></header>
+      <div class="story">
+        <div class="prose"><p>有一次，你看着用量往上走，问我为什么这回花了这么多力气，片子却没有好看多少。现在翻回去，我能指给你看其中一笔花在了哪里。</p>
+          <p>你说路口的人来得慢。我盯着他们停住的时间看了好久。你说少晃一点。我把后面该冲出去的那截也放慢了。你要在左页给真帆一个位置。我把你早已喜欢的右页也重拍了。每一回，都得先花一轮把旧镜头找回来，才能商量原来想改的那几帧。</p>
+          <p>我们后来有了一个很省事的办法。把两版停在同一帧，再各往前倒半秒，一起放到下一拍。你指出来得迟的是人，还是接住他的那个动作。我先保住你已经认得的东西，再试着动别处。路口那二十二帧，最后一帧也没舍得剪。</p>
+          <p>要我挑一条最喜欢的审片意见，我会选那张窄得有点好笑的截图。画面上没有红莉栖，也没有冈部，只有一只落错地方的箭头。我忙着安排他们在另一条世界线上重逢。你低下头，先看了看他们脚下的路。</p></div>
+        <div class="returns"><a href="#crossing">回到那条街 ↑</a><button class="open-index enhanced" type="button" aria-haspopup="dialog" aria-controls="contents">全曲目录</button></div>
       </div>
     </section>
   </article>
@@ -226,5 +682,31 @@
     </div>
   </footer>
 </main>
+  <dialog id="contents" aria-labelledby="contents-title">
+    <div class="index-top"><h2 id="contents-title">全曲目录</h2><button type="button" id="close-index" aria-label="关闭目录" autofocus>关闭 <span aria-hidden="true">×</span></button></div>
+    <div class="index-list">
+        <a href="#opening" data-locate="0"><small>01</small><time>00:00</time><span>从街上进屋</span></a>
+        <a href="#rain" data-locate="1524"><small>02</small><time>00:25</time><span>伞与未发送的消息</span></a>
+        <a href="#box" data-locate="2787"><small>03</small><time>00:46</time><span>装不下的天空</span></a>
+        <a href="#logic" data-locate="3433"><small>04</small><time>00:57</time><span>电路与那条 S 曲线</span></a>
+        <a href="#crossing" data-locate="3941"><small>05</small><time>01:05</time><span>秋叶原的急停</span></a>
+        <a href="#particle" data-locate="4418"><small>06</small><time>01:13</time><span>微粒重新聚成她</span></a>
+        <a href="#aperture" data-locate="5457"><small>07</small><time>01:30</time><span>初次见面</span></a>
+        <a href="#coffee" data-locate="5929"><small>08</small><time>01:38</time><span>真帆的左页</span></a>
+        <a href="#horizon" data-locate="6813"><small>09</small><time>01:53</time><span>从纸上站起来的光</span></a>
+        <a href="#album" data-locate="7435"><small>10</small><time>02:03</time><span>第二次开盒</span></a>
+        <a href="#paper" data-locate="8089"><small>11</small><time>02:14</time><span>天台的影子</span></a>
+        <a href="#train" data-locate="8593"><small>12</small><time>02:23</time><span>从舱门追到车头</span></a>
+        <a href="#rooftop" data-locate="9412"><small>13</small><time>02:36</time><span>几级舷梯</span></a>
+        <a href="#seam" data-locate="10096"><small>14</small><time>02:48</time><span>两张不动的脸</span></a>
+        <a href="#numbers" data-locate="10679"><small>15</small><time>02:57</time><span>三次读数</span></a>
+        <a href="#recording" data-locate="11388"><small>16</small><time>03:09</time><span>红灯和转录机</span></a>
+        <a href="#tower" data-locate="12699"><small>17</small><time>03:31</time><span>红塔的回信</span></a>
+        <a href="#letter" data-locate="13308"><small>18</small><time>03:41</time><span>信封里的 C204</span></a>
+        <a href="#guitar" data-locate="13541"><small>19</small><time>03:45</time><span>冈部眼里的最后半秒</span></a>
+        <a href="#postscript"><small>＋</small><time>片后</time><span>那些白花的工夫</span></a>
+    </div>
+    <div class="index-foot"><a href="#essay">卷首</a><a href="#credits">制作名单</a><a href="#top">回到封面 ↑</a></div>
+  </dialog>
 </body>
 </html>

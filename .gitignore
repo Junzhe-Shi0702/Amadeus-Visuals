@@ -1,4 +1,4 @@
-# 本仓库只保留阅读页及不含音源和原画的器物习作。
+# 仅提交公开的视觉工程、模型和指定演示。
 /*
 !/.gitignore
 !/.nojekyll
@@ -11,3 +11,23 @@
 !/plates/
 /plates/*
 !/plates/*.webp
+!/LICENSE
+!/demo.zsh
+!/Film/
+/Film/*
+!/Film/source/
+!/Film/Full/
+/Film/Full/*
+!/Film/Full/sample.py
+!/Film/Full/source/
+/Film/Full/source/renderer.hpp
+!/Film/models/
+/Film/models/*
+!/Film/models/*.blend
+!/Film/models/README.md
+!/Film/shots.csv
+!/Film/tunnel.mp4
+!/Film/README.md
+!/Film/FILES.md
+!/skills/
+!/SKILLS.md

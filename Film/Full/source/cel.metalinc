@@ -1,0 +1,121 @@
+// Film and physical screens are ordinary world-space objects. Front-to-back
+// occlusion is given by the hardware depth buffer. Image alpha is intrinsic.
+fragment half4 plateFragment(Interp v[[stage_in]],constant Frame& f[[buffer(2)]],
+  depth2d<float> sh[[texture(0)]],texture2d<float> tex[[texture(1)]],texture2d<float> artwork[[texture(4)]],texture2d<float> closedEye[[texture(5)]],
+  half4 previous[[color(0)]]){
+   constexpr sampler artS(coord::normalized,address::clamp_to_edge,filter::linear,mip_filter::linear,max_anisotropy(8));
+   float2 uv=mix(v.extra.xy,v.extra.zw,float2(v.uv.x,1.-v.uv.y));
+   float2 margin=float2(.53/artwork.get_width(),.53/artwork.get_height());
+   float4 png=artwork.sample(artS,clamp(uv,v.extra.xy+margin,v.extra.zw-margin));
+   float weight=saturate(png.a*v.color.z);
+   if(weight<.001)discard_fragment();
+   int kind=int(v.color.y+.5);
+   float3 srgb=saturate(png.rgb/max(.0039,png.a));
+   if((f.ages.w==5314.||f.ages.w==5315.)&&png.a>.99){
+      // 微距时在原画像素上做有界的边缘复原。绝不取先前缩过的帧作放大底片。
+      float2 tx=1./float2(artwork.get_width(),artwork.get_height());
+      float u=f.ages.w==5314.?smoothstep(13589.,13627.,f.ages.z):smoothstep(5537.,5564.,f.ages.z);
+      float3 a=artwork.sample(artS,uv+float2(tx.x,0),level(0.)).rgb;
+      float3 b=artwork.sample(artS,uv-float2(tx.x,0),level(0.)).rgb;
+      float3 c=artwork.sample(artS,uv+float2(0,tx.y),level(0.)).rgb;
+      float3 d=artwork.sample(artS,uv-float2(0,tx.y),level(0.)).rgb;
+      float3 edge=clamp((srgb-.25*(a+b+c+d))*.64,-.055,.055);
+      srgb=saturate(srgb+edge*u);
+   }
+   if(kind==8){
+      // MAH_AMB 同姿态、同嘴型，只从无泪闭眼差分取睑线。闭合时让上睑遮住虹膜，不挤扁瞳孔。
+      float2 size=float2(900.,1260.),q=uv*size;
+      float blinkFrame=f.eye.w*60.;
+      float a=smoothstep(6412.,6425.,blinkFrame);
+      float x=q.x-368.;
+      float rest=383.2+.011*x+.0018*x*x,stop=416.-.137*x-.0018*x*x;
+      float cut=mix(rest,stop,a);
+      float2 slide=float2(q.x,q.y+stop-cut)/size;
+      float2 at=clamp(slide,float2(.0,380./1260.),float2(1.));
+      float3 top=closedEye.sample(artS,at).rgb;
+      float3 lid=closedEye.sample(artS,uv).rgb;
+      float fade=smoothstep(365.,380.,q.y)*(1.-smoothstep(427.,437.,q.y));
+      float gate=1.-smoothstep(1.3,3.9,q.y-cut);
+      float3 eye=mix(srgb,top,gate*smoothstep(.0,.21,a));
+      srgb=mix(srgb,mix(eye,lid,smoothstep(.79,1.,a)),fade);
+   }
+   if(kind==5){
+      // 原照片被人物和机器挡住的墙面从没有字迹的金属区延续，依照反投影坐标延展，门框保留真实边线。
+      float2 xy=float2(480.,270.)+float2(628.,-628.)*v.world.xy/max(.5,-v.world.z);
+      float2 q=xy+3.1*float2(sin(xy.y*.019),sin(xy.x*.012));
+      float2 tile=float2(307.,71.)+abs(fract((q+float2(56.,71.))/float2(157.,464.))-.5)*float2(157.,464.);
+      float3 paint=artwork.sample(artS,tile/float2(960.,540.)).rgb;
+      paint*=float3(.985,.992,.96)*(.939-.123*smoothstep(289.,605.,xy.y));
+      float3 source=artwork.sample(artS,clamp(xy,float2(294.,0.),float2(601.,324.))/float2(960.,540.)).rgb;
+      float keep=(1.-smoothstep(281.,324.,xy.y))*(1.-smoothstep(572.,596.,xy.x));
+      float strip=smoothstep(588.,599.,xy.x)*(1.-smoothstep(606.,613.,xy.x));
+      float bar=1.-smoothstep(.65,2.9,abs(xy.x-607.));
+      float3 far=mix(paint,source,keep);
+      far*=1.-.335*strip;far+=.136*bar;
+      srgb=mix(srgb,far,smoothstep(300.,315.,xy.x));
+   }
+   float3 n=normalize(v.normal),dir=normalize(f.eye.xyz-v.world);
+   if(dot(dir,n)<0.)n=-n;
+   float cosV=saturate(dot(n,dir)),nl=saturate(dot(n,f.sun.xyz));
+   float depth=max(.013,length(f.eye.xyz-v.world));
+   float3 reflected=envReflection(reflect(-dir,n),.182,f);
+   float3 radiance;
+   // Inverse response of this camera's shoulder maps original ink into the
+   // scene's linear light. Highlights keep latitude for practical lamps.
+   float3 lum=select(pow((srgb+.099)/1.099,2.222222),srgb/4.5,srgb<.081);
+   float3 A=2.51-2.43*lum,B=.03-.59*lum;
+   float3 scene=(-B+sqrt(max(float3(0),B*B+.56*A*lum)))/max(2.*A,.01);
+   float3 exposed=scene*1.134;
+   float graze=pow(1.-cosV,4.);
+   if(kind==7){
+     // 白墙会谈室的原立绘。两侧是冷白漫射，桌面返光只作用于下缘。
+     float side=smoothstep(-1.,5.,-v.world.x);
+     float rise=smoothstep(-.35,4.51,v.world.y);
+     float rim=smoothstep(.0,.41,1.-weight);
+     radiance=exposed*mix(float3(.821,.856,.917),float3(1.044,.986,.958),rise);
+     float peak=max(radiance.x,max(radiance.y,radiance.z));
+     radiance/=1.+.401*max(0.,peak-.568);
+     radiance+=float3(.009,.014,.023)*(.51+.65*rise)*(.62+.14*side);
+     radiance+=float3(.016,.024,.031)*side*(.144+.92*rim);
+   }else if(kind==6||kind==8){
+     float2 d=2.*v.uv-1.;
+     float r=length(d);
+     if(r>=.987)discard_fragment();
+     // 倒影的遮罩和反光半径都位于实际液面上。视线移到杯口正上方时，眼睛才完整可见。
+     float sheen=exp2(-sq((d.x+.48*d.y-.12-1.54*dir.y)*4.91));
+     float wave=.61+.39*cos(28.*r-f.eye.w*14.6);
+     float3 coffee=float3(.138,.051,.02)*(.87+.13*wave);
+     float3 glint=exposed*float3(.651,.373,.198)+float3(.016,.005,.001);
+     float onset=smoothstep(.703,.937,cosV)*(1.-smoothstep(.453,.963,r));
+     float sepia=dot(glint,float3(.249,.62,.131));
+     glint=mix(glint,sepia*float3(1.12,.79,.584),.49);
+     if(kind==8){
+       float3 jade=exposed*float3(.612,.65,.369)+float3(.014,.007,.002);
+       glint=mix(glint,jade,.74);
+     }
+     if(kind==8){
+       float appear=smoothstep(.456,.829,cosV)*(1.-smoothstep(.505,.96,r));
+       radiance=mix(coffee,glint,.79*appear)+float3(.145,.098,.052)*(sheen*.351+.123*wave);
+     }else radiance=mix(coffee,glint,.561*onset)+float3(.145,.098,.052)*(sheen*.766+.152*wave);
+   }else if(kind==0){
+     float raster=.972+.028*cos(TAU*uv.y*422.)*saturate(1.-fwidth(uv.y)*416.);
+     if(f.ages.w==5315.)raster=mix(raster,1.,smoothstep(5518.,5556.,f.ages.z));
+     radiance=exposed*raster*float3(.946,.998,1.04)+reflected*(.008+.196*graze)+float3(.0019,.0032,.0041);
+   }else if(kind==1||kind==2){
+     float sha=shadowAt(v.world,n,nl,sh,f);
+     float3 E=.148*f.sky.w+f.key.rgb*(.08+.33*f.sun.w*nl*sha);
+     for(int k=0;k<3;++k){
+       float3 delta=f.lamp[k].xyz-v.world;
+       float power=saturate(dot(normalize(delta),n))/(1.+sq(length(delta)/max(f.lamp[k].w,.0001)));
+       E+=f.radiance[k].xyz*power*.281;
+     }
+     float grit=(ns(tex,float2(uv.x*2.8,uv.y*1.9))-.5)*.121;
+     radiance=exposed*(kind==1?.65:.36)*clamp(E,.37,1.51)*(1.+grit);
+     if(kind==2)radiance+=.207*exposed+reflected*(.026+.15*graze);
+   }else{
+     radiance=exposed;
+     if(kind==4)radiance+=reflected*(.018+.17*graze);
+   }
+   radiance*=v.color.x;
+   return half4(half3(mix(float3(previous.rgb),safe(radiance),weight)),half(depth));
+}

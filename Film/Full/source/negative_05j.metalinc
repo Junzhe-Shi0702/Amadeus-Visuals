@@ -1,0 +1,189 @@
+// 05j。两幅用户原画是同一天台的两种记录。两种画面用同一投影，灯箱上的相纸改变观察结果。
+float rectJ(float2 p,float2 b){
+    float2 d=abs(p)-b;
+    return length(max(d,0.))+min(0.,max(d.x,d.y));
+}
+float3 liftJ(float2 p,float t){
+    float a=cos(.37*t),b=sin(.37*t);
+    return float3(.021,.044,.061)+float3(.046,.091,.098)*edgeI(p.y+.17*p.x-.083*b,.173)
+           +float3(.077,.053,.028)*edgeI(p.x+.372*p.y-.52+a*.033,.161);
+}
+float2 courseJ(float age){
+    float k=saturate(age);
+    return float2(-.204+1.463*(.68*k+.32*k*k),.682-.341*k-.168*sin(k*5.73)+.082*sin(k*10.297));
+}
+float paperWingJ(float3 eye,float3 ray,float3 a,float3 b,float3 c,thread float3 &tone,float3 dye){
+    float3 m=b-a,n=c-a,q=cross(ray,n);
+    float det=dot(m,q);
+    if(abs(det)<.0000003)return -1.;
+    float3 u=eye-a,h=cross(u,m);
+    float v=dot(u,q)/det,w=dot(ray,h)/det;
+    float z=dot(n,h)/det;
+    if(min(min(v,w),1.-v-w)<0.||z<.01)return -1.;
+    float3 N=normalize(cross(m,n));
+    float illumination=.48+.57*abs(dot(normalize(float3(-.33,-.58,.79)),N));
+    float edge=smoothstep(0.,.038,min(min(v,w),1.-v-w));
+    tone=dye*illumination+float3(.008,.059,.084)*(1.-edge);
+    return z;
+}
+// 纸飞机由两片翼和两片脊面组成。每片沿自身法线受光，转弯时下缘和影子会互相错开。
+float3 gliderJ(float2 p,float2 uv,float age,float one,float3 film){
+    float2 centre=courseJ(age),bearing=normalize((courseJ(age+.0005)-courseJ(age-.0005))*aspectI);
+    float2 q=(uv-centre)*aspectI;
+    float size=.129+.044*sin(age*3.14)+.041*smoothstep(.57,.884,age);
+    float2 at=float2(dot(q,bearing),dot(q,float2(-bearing.y,bearing.x)))/size;
+    float2 shadow=at-float2(.104,.218+.088*sin(age*5.91));
+    float mask=smoothstep(-.805,-.677,shadow.x)*(1.-smoothstep(.16-(shadow.x-.31)*.32,.31-(shadow.x-.31)*.32,abs(shadow.y)));
+    film*=1.-.38*mask*(1.-smoothstep(.238,.97,shadow.x));
+    if(any(abs(at)>float2(1.6,1.1)))return film;
+    float bank=.16+.86*sin(age*10.44+.31);
+    float3 wing=float3(0,cos(bank),sin(bank)),up=float3(0,-sin(bank),cos(bank));
+    float3 nose=float3(.96,.0,.006);
+    float3 keel=float3(-.701,0,0)-up*.229;
+    float3 v[5]={float3(-.726,0,0)-wing*.602-up*.005,float3(-.51,0,0)-wing*.043+up*.029,
+                 keel,float3(-.51,0,0)+wing*.043+up*.029,float3(-.726,0,0)+wing*.602-up*.005};
+    float3 base=film;
+    float best=100.;
+    for(int i=0;i<4;i++){
+        float3 color=0;
+        float3 dye=i==1||i==2?float3(.506,.522,.543):float3(.98,.942,.816);
+        float d=paperWingJ(float3(0,0,4.),normalize(float3(at,-4.)),nose,v[i],v[i+1],color,dye);
+        if(d>0.&&d<best){base=color;best=d;}
+    }
+    return base;
+}
+float3 photoJ(float2 uv,float t,float pix,float3 world,texture2d<float> full,texture2d<float> empty){
+    if(t<134.706||t>143.196)return world;
+    float2 p=(uv-.5)*aspectI;
+    float2 pixel=p*float2(681.,681.);
+    float grain=hash(floor(pixel)+float2(floor(t*29.),78.))-.5;
+    float open=smoothstep(134.712,135.33,t);
+    float grow=smoothstep(134.82,138.756,t);
+    float forward=saturate((t-135.)/8.2);
+    float tilt=-.093+.13*forward+.031*sin((t-135.)*.823);
+    float2 tr=rotI(p+float2(.037-.084*forward,-.016+.023*grow),tilt);
+    // 将视线和斜放的相纸相交，背面绕卷曲边迴折。天空和硬阴影共用这张底片。
+    float2 slope=float2(.23-.312*forward,-.161+.083*grow);
+    float depth=2.32/(2.32+dot(slope,tr));
+    float2 z=tr*depth/(.809+.074*grow+.127*forward);
+    float2 n=normalize(float2(.916,.448));
+    float turn=smoothstep(140.466,143.201,t);
+    float crease=1.189-3.*turn,radius=.03+.087*sin(3.14159*turn);
+    float d=dot(z,n)-crease;
+    float2 ext=aspectI*.5+float2(.033,.048);
+    float2 raw=z/aspectI+.5;
+    float edge=rectJ(z,ext);
+    float2 grainUV=floor(z*float2(1331.61,1134.67));
+    float fiber=hash(grainUV)-.5;
+    float3 under=mix(liftJ(p,t),world,smoothstep(140.31,141.091,t));
+    float3 col=under;
+    float3 stock=float3(.92,.868,.771)*(1.+.033*fiber-.091*length(z));
+    float3 film=stock;
+    float age=saturate((t-136.27)/3.674);
+    float2 jet=courseJ(age);
+    if(max(abs(raw.x-.5),abs(raw.y-.5))<=.5){
+        float3 before=full.sample(clampS,raw).rgb;
+        float3 blank=empty.sample(clampS,raw).rgb;
+        float2 xy=raw;
+        // 只让原片中机器投下的阴影留在「被改过的」天台。
+        float line=.626+.043*xy.x;
+        float lod=smoothstep(line-.021,line+.068,xy.y)*(1.-smoothstep(.799,.886,xy.y));
+        float feet=smoothstep(.103,.353,xy.x)*(1.-smoothstep(.874,1.,xy.x));
+        float delta=max(.0,dot(blank-before,float3(.244,.676,.08)));
+        float3 print=blank-float3(.902,.864,.799)*delta*lod*feet;
+        float2 mark=float2(18.*xy.x,42.*xy.y);
+        float r=hazeI(mark*.86);
+        float boundary=jet.x-xy.x-.256*(xy.y-jet.y)+.054*(r-.5)+.016*sin(246.*xy.y);
+        float erase=smoothstep(-.018,.021,boundary);
+        // 显影液先沿机器的边缘呈现银盐负像。完成后纸飞机沿同一处换掉天台的正片。
+        float develop=smoothstep(134.911,136.422,t);
+        float developEdge=xy.x+.257*xy.y+.115*r-develop*1.741;
+        float density=smoothstep(-.054,.114,developEdge);
+        float3 negative=(1.-before.bgr)*float3(.582,.871,.922)+float3(.021,.043,.044);
+        before=mix(before,negative,.623*density);
+        before+=float3(.194,.159,.097)*edgeI(developEdge,.018);
+        float fold=smoothstep(.008,.126,age)*(1.-smoothstep(.884,.98,age));
+        float3 recorded=mix(before,print,erase);
+        float3 scene=recorded*(1.-.164*smoothstep(.08,.54,forward)*dot(z,z));
+        float registerLine=.029*edgeI(boundary-.039,.128)*fold;
+        float sweep=edgeI(boundary,.011)*fold;
+        float shine=edgeI(boundary-.017,.004)*fold;
+        float chalk=abs(fract(xy.y*213.+1.1*r)-.5);
+        scene+=float3(1.,.866,.647)*(sweep*(.175+.18*chalk)+shine*.074+registerLine);
+        scene+=.012*fiber;
+        if(age>.008&&age<.994)scene=gliderJ(p,raw,age,pix,scene);
+        film=scene;
+        float printEdge=abs(rectJ(z,aspectI*.5));
+        film+=float3(.227,.153,.057)*edgeI(printEdge,.00111);
+    }else{
+        float wicket=abs(abs(z.y)-.524f);
+        if(wicket<.0092&&abs(z.x)<.875&&abs(fract(17.6*z.x)-.5)<.182)film*=float3(.45,.433,.402);
+        if(abs(z.x)>.899&&abs(z.y)<.461)film*=.74+.26*step(.088,fract(z.y*103.));
+    }
+    float2 offset=z-float2(-.023,.034);
+    float drop=smoothstep(-.065,.001,rectJ(offset,ext));
+    col*=1.-.46*(1.-drop)*(1.-smoothstep(-.042,.167,d-radius))*(1.-smoothstep(.37,.95,turn));
+    float glimmer=edgeI(z.x+.45*z.y+1.537-2.98*smoothstep(134.771,137.336,t),.072);
+    film+=float3(.162,.162,.125)*glimmer;
+    // 凹面投影可见前半圆。翻起的部分从同一个纸角反查原片坐标。
+    float normal=sqrt(max(.0,1.-sq(clamp(d/radius,-1.,1.))));
+    if(d<radius){
+        float cover=1.-smoothstep(-pix,pix,edge);
+        col=mix(col,film*(1.-.381*exp(-abs(d)*8.))*mix(1.,.68+.32*normal,step(0.,d)),cover);
+        float excess=d<=0.?3.14159265*radius-d:(3.14159265-asin(clamp(d/radius,0.,1.)))*radius;
+        float2 back=z+n*(excess-d);
+        float backEdge=rectJ(back,ext);
+        float curlShine=pow(normal,3.)*.094;
+        float3 ghost=empty.sample(clampS,back/aspectI+.5).rgb;
+        float3 reverse=stock*(.636+curlShine+.153*smoothstep(-.34,.046,d))+.063*ghost;
+        col*=1.-.38*exp(-abs(backEdge)*18.)*smoothstep(.01,.14,turn);
+        col=mix(col,reverse,1.-smoothstep(-pix,pix,backEdge));
+    }
+    if(d>radius)col*=1.-.407*edgeI(d-radius,.058)*smoothstep(.0,.063,turn);
+    if(turn>.35)col=mix(col,world,smoothstep(.874,.998,turn));
+    float light=2.*abs(p.y+.042*p.x);
+    float scan=smoothstep(-.015,.07,open*1.421-light);
+    float3 exposure=col+.081*float3(.997,.764,.341)*edgeI(light-1.336*open,.028);
+    return mix(world,exposure+grain*.009,saturate(scan*open*1.571));
+}
+float2 focusJ(float t){
+    // 由车外摄影机沿轨顶中心实测。坐标以左上角为原点，x 和 y 按整幅尺寸归一。
+    constexpr float3 pt[9]={float3(151.7,.848,.233),float3(152.81667,.785,.235),float3(153.33333,.721,.278),
+    float3(154.08333,.675,.392),float3(154.7,.661,.526),float3(155.61667,.612,.532),
+    float3(156.25,.611,.420),float3(156.46667,.635,.400),float3(156.75,.616,.437)};
+    int i=0;while(i<7&&t>pt[i+1].x)i++;
+    float3 a=pt[max(i-1,0)],b=pt[i],c=pt[i+1],d=pt[min(i+2,8)];
+    float u=saturate((t-b.x)/(c.x-b.x));
+    return mix(b.yz,c.yz,smoothstep(0.,1.,u))+(c.x-b.x)*u*(1.-u)*((1.-u)*(c.yz-a.yz)/(c.x-a.x)-u*(d.yz-b.yz)/(d.x-b.x));
+}
+float3 flightJ(float2 uv,float t,float pix,texture2d<float> image){
+    float2 vanishing=focusJ(t);
+    float2 ray=uv-vanishing;float2 actual=ray*aspectI;
+    float r=length(actual);
+    float rush=smoothstep(151.735,154.27,t)*(.71+.29*smoothstep(154.34,155.856,t))*(1.-smoothstep(156.341,156.789,t));
+    float safe=1.-.67*(1.-smoothstep(-.24,.114,actual.x))*smoothstep(-.06,.28,actual.y);
+    float radial=smoothstep(.05,.872,r)*safe;
+    float z=radial*rush;
+    float dist=.15*exp(-sq((r-.026-1.37*smoothstep(153.175,155.042,t))/.26));
+    float beta=z*(.236+dist+.041*smoothstep(154.21,155.815,t));
+    // 屏幕半角作非线性压缩。反向求像面光线，使半径为零的车头前方保持焦点。
+    float2 q=vanishing+ray*sqrt((1.-beta)/(1.+beta));
+    float2 spread=ray*z*(.112+.064*radial+.094*dist);
+    float3 sum=0.;float weight=0.;
+    for(int i=0;i<17;i++){
+        float v=float(i)/16.;
+        float w=1.-.804*v;
+        float2 sampleUV=q-spread*v;
+        float chrom=.012*(.311+v);
+        float3 a=image.sample(clampS,sampleUV).rgb;
+        a.r=image.sample(clampS,sampleUV+spread*chrom).r;
+        a.b=image.sample(clampS,sampleUV-spread*chrom).b;
+        sum+=w*a;weight+=w;
+    }
+    float3 base=image.sample(clampS,q).rgb;
+    float3 result=mix(base,sum/weight,.77*smoothstep(0.,.54,z));
+    float energy=max(.0,max(result.b,result.r)-.418);
+    result+=float3(.053,.163,.318)*energy*z;
+    result+=float3(.104,.092,.041)*dist*z;
+    return result;
+}

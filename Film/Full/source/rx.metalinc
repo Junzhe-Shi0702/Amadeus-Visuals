@@ -1,0 +1,63 @@
+// 透过 RX 灯罩看见敞开的楼梯口和雨街。灯框外保留 RJ45，灯内透射另一台摄影机同期拍到的景。
+// 按像素求射线与导光柱正面的交点，坐标以实际网口模型为单位，适应各版分辨率。
+kernel void rxThrough(texture2d<float,access::read> jack[[texture(0)]],
+                      texture2d<float> vestibule[[texture(1)]],
+                      texture2d<float,access::write> dst[[texture(3)]],
+                      constant float4* pose[[buffer(0)]],uint2 xy[[thread_position_in_grid]]){
+    uint2 dims=uint2(dst.get_width(),dst.get_height());
+    if(any(xy>=dims))return;
+    float2 res=float2(dims),uv=(float2(xy)+.5)/res;
+    float f=pose[0].w;
+    float3 eye=pose[0].xyz;
+    float3 ray=pose[3].xyz+(2.*uv.x-1.)*pose[1].xyz*pose[1].w+(1.-2.*uv.y)*pose[2].xyz*pose[2].w;
+    float2 p=eye.xy-ray.xy*(eye.z/min(ray.z,-.01));
+    float2 a=abs(p);
+    float px=2.*pose[2].w*eye.z/res.y;
+    float3 outside=jack.read(xy).rgb;
+    float bevel=max(max(a.x-.1117,a.y-.0419),.70710678*(a.x+a.y-.1444));
+    float height=1.-smoothstep(-px*1.2,px*.45,bevel);
+    // 斜视时还能看见导光柱侧壁。只有这道残留的青绿色一起转暖，金属与触点不受影响。
+    float residual=smoothstep(.017,.25,outside.g-outside.r)*(1.-smoothstep(.002,.012,bevel));
+    residual*=smoothstep(1478.,1508.,f);
+    outside=mix(outside,float3(1.,.685,.292)*outside.g,residual);
+    if(height<=0.||f<=1474.){
+        dst.write(float4(outside,1.),xy);return;
+    }
+    float rib=sin(TAU*p.x/.0097);
+    float zone=abs(p.x)/.1117;
+    float strip=cos(TAU*(p.x+.00063)/.0097);
+    float flash=exp(-sq((f-1491.-p.x*81.)/6.));
+    // 第一次亮边沿棱面从左到右改色，光泽留在灯上。颜色透开后才推近。
+    float heat=smoothstep(1474.,1497.,f-28.*p.x);
+    float3 dye=mix(float3(.22,1.,.78),float3(1.,.659,.238),heat);
+    float3 enamel=mix(outside,dye*(.26+.71*outside.g+.079*strip)+float3(.39,.31,.24)*flash,
+                        smoothstep(1474.,1493.,f));
+    float wall=1.-smoothstep(-.0065,-.00027,bevel);
+    float show=smoothstep(1490.,1519.,f-5.15*zone+.8*rib);
+    float melt=smoothstep(1516.,1544.,f);
+    float clear=smoothstep(1543.,1556.,f);
+    float aperture=height*mix(wall,1.,melt);
+    // 灯内画面与机身共面，缓慢校正透视。光阑越过画幅后交回街面原机位。
+    float aspect=res.x/res.y;
+    float2 local=p*float2(1.,-aspect);
+    float coverage=eye.z*pose[1].w;
+    float halfWidth=.112+max(0.,coverage-.112)*.068;
+    float2 st=.5+local/(2.*halfWidth);
+    st=mix(st,uv,smoothstep(1526.,1551.,f));
+    float2 refractUV=float2(rib*.0032,rib*.00046)*(1.-melt);
+    float2 dest=st+refractUV;
+    float2 spreadPx=.28/res*(1.+.5*(1.-melt));
+    float3 through=(vestibule.sample(clampS,dest+spreadPx).rgb+
+                   vestibule.sample(clampS,dest-spreadPx).rgb+
+                   vestibule.sample(clampS,dest+float2(spreadPx.x,-spreadPx.y)).rgb+
+                   vestibule.sample(clampS,dest+float2(-spreadPx.x,spreadPx.y)).rgb)*.25;
+    through=mix(through,vestibule.read(xy).rgb,clear);
+    float pane=(.69+.31*wall+.081*strip)*(1.-melt);
+    through=through*(pane+melt)+dye*(.041+.038*rib)*(.97+.03*flash)*(1.-melt);
+    float gleam=exp(-sq((p.x-.48*p.y-.009*(f-1514.))/.021))*(1.-melt);
+    through+=float3(.143,.148,.097)*gleam;
+    float3 shell=mix(outside,enamel,height);
+    float alpha=show*aperture;
+    float3 scene=sqrt(max(float3(0.),mix(shell*shell,through*through,alpha)));
+    dst.write(float4(scene,1.),xy);
+}

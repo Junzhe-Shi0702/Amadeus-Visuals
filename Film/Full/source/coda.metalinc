@@ -1,0 +1,39 @@
+// 仅保留曲名和关屏的线状余光。两段瞳孔的内部均由 vault_05n 的透视相机渲染。
+float codaSeed(float k){
+    float p=fract((k+293.)*.1031);
+    p*=p+33.33;
+    return fract(p*(p+p));
+}
+float codaLight(float x){return 1./(1.+x*x);}
+float3 codaSpark(float2 o,float t){
+    float2 v=(o-.5)*float2(3.55556,2.);
+    float a=smoothstep(228.646,228.763,t)*(1.-smoothstep(228.806,228.959,t));
+    float k=smoothstep(228.751,228.819,t),w=mix(1.94,.041,k);
+    float fade=exp(-sq(v.x/w)*2.);
+    float line=codaLight(453.*v.y)+.118*codaLight(67.*v.y);
+    float core=codaLight(42.*length(v))+.083*codaLight(7.2*length(v));
+    float3 color=mix(float3(.42,.93,1.04),float3(1.3,.704,.235),smoothstep(228.692,228.811,t));
+    return a*color*(line*fade*(.38+1.08*k)+core*(.84+2.06*k));
+}
+float3 codaPrint(float3 scene,float2 o,float t){
+    float2 p=(o-.5)*float2(9.034,5.082);
+    float x=abs(p.x),u=smoothstep(228.811,229.772,t);
+    float3 ink=max(float3(0.),scene-.00036);
+    float glint=exp(-sq((x+.22*p.y-2.675*u)/.222));
+    float3 image=ink*(1.+glint*float3(.78,.93,1.23)*(1.-smoothstep(229.55,229.852,t)));
+    // 关屏后由同一点带出英文两侧的细光，残响只带动字面反光与间距。
+    float k=smoothstep(228.764,229.285,t);
+    float h=smoothstep(228.798,228.905,t);
+    float v=p.y-.419*h;
+    float taper=smoothstep(228.797,228.929,t)*(1.-smoothstep(229.59,231.317,t));
+    float front=2.278*k,tail=mix(.039,1.213,smoothstep(228.796,229.051,t));
+    float wick=smoothstep(tail-.04,tail+.26,x)*(1.-smoothstep(front-.213,front+.052,x));
+    float edge=codaLight(55.*(x-front));
+    float line=codaLight(233.*v);
+    float glow=codaLight(24.*v);
+    float3 amber=float3(1.06,.499,.128),ice=float3(.283,.637,.841);
+    float3 wire=mix(mix(ice,amber,smoothstep(-.12,.12,p.x)),amber,h);
+    image+=wire*taper*((.253*line+.012*glow)*wick+edge*(.871*line+.147*glow));
+    image+=wire*taper*.014*codaLight(10.*length(float2(x-front,v)));
+    return image+codaSpark(o,t);
+}

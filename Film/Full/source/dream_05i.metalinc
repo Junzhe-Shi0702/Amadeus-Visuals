@@ -1,0 +1,458 @@
+// 05i。所有时间取自同一帧。像面用画幅高度作单位，玻璃和拼图按透视除法逐片还原。
+struct Leaf05i {float4 ix,iy,iz,uv,step,glint;};
+constant float2 aspectI=float2(16./9.,1.);
+float2 rotI(float2 p,float a){return float2(p.x*cos(a)-p.y*sin(a),p.x*sin(a)+p.y*cos(a));}
+float waveI(float2 p){
+    float2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+    return mix(mix(hash(i),hash(i+float2(1,0)),f.x),mix(hash(i+float2(0,1)),hash(i+1.),f.x),f.y);
+}
+float hazeI(float2 p){
+    float a=.54*waveI(p);p=rotI(p*2.04,.74)+3.;
+    a+=.254*waveI(p);p=rotI(p*2.03,.75)-3.;
+    a+=.126*waveI(p);p=rotI(p*2.076,.71);
+    return a+.063*waveI(p)+.027*waveI(2.08*p);
+}
+float edgeI(float d,float w){return 1./(1.+sq(d/w));}
+float3 skyI(texture2d<float> sky,float2 uv,float t){
+    float2 samplePos=float2(.006+clamp(uv.x,0.,1.)*.173,.012+.351*saturate(uv.y));
+    float3 paper=sky.sample(clampS,samplePos).rgb;
+    float2 p=(uv-.5)*aspectI;
+    float cloud=hazeI(float2(p.x*3.4+.058*t,p.y*6.4-1.3));
+    float high=hazeI(float2(p.x*8.8-.012*t,p.y*31.4+p.x*4.2));
+    float lumin=smoothstep(.439,.679,.76*cloud+.28*high+.066*uv.y);
+    float3 cobalt=mix(float3(.024,.213,.589),float3(.236,.698,.972),saturate(uv.y+.108));
+    float3 c=mix(cobalt,float3(.918,.995,1.),lumin);
+    c=mix(c,paper*float3(.867,1.01,1.06),.297);
+    float path=uv.y-.893+uv.x*.583;
+    float vapor=(edgeI(path,.0023+.004*uv.x)+edgeI(path-.008,.0024+.003*uv.x))*.427;
+    c+=float3(.73,.853,.971)*vapor*smoothstep(.06,.47,uv.x);
+    float2 d=p-float2(-.312,-.104);
+    c+=float3(.695,.523,.315)*edgeI(length(d),.184);
+    c+=float3(.71,.73,.74)*edgeI(d.y,.004)*edgeI(d.x,.136);
+    return c;
+}
+float3 moteI(float2 p,float t,float z,float n,float one){
+   float2 g=p*n+float2(-.07,.31)*t*z;
+   float2 id=floor(g),r=fract(g)-.5;
+   float s=hash(id+49.41),a=hash(id+8.3);
+   r+=.56*(float2(s,a)-.5)+.081*float2(cos(s*34.+t),sin(a*4.+t*1.13));
+   float d=length(r),w=.006+.038*sq(s);
+   float light=edgeI(d,w+one*n*.37)*(.6+.4*sin(a*24.+2.5*t))*smoothstep(.71,.985,s);
+   return mix(float3(.342,.779,1.),float3(1.1,.821,.51),a)*light;
+}
+float3 voidI(float2 p,float t,float one){
+    float q=hazeI(rotI(p,.322)*float2(2.2,6.4)+float2(-.068*t,2.82));
+    float3 col=float3(.007,.013,.042)+float3(.026,.146,.215)*q*q;
+    col+=float3(.039,.157,.224)*exp(-dot(p,p)*3.)*(.467+.533*q);
+    col+=float3(.076,.037,.024)*edgeI(p.y-.182,.13);
+    col+=moteI(p,t,.66,24.,one)*.63+moteI(p,t,.3,44.,one)*.43;
+    return col*(1.-.47*dot(p,p));
+}
+struct HitI {float t;float3 p,n,e;int material;};
+void slabI(thread HitI& h,float3 ro,float3 rd,float3 center,float3 e,int material){
+   float3 p=ro-center;
+   float3 inv=select(float3(-1.),float3(1.),rd>=0.)/max(abs(rd),.000001);
+   float3 A=-p*inv-e*abs(inv),B=-p*inv+e*abs(inv);
+   float entry=max(max(A.x,A.y),A.z),leave=min(min(B.x,B.y),B.z);
+   if(entry<.0001||entry>=leave||entry>=h.t)return;
+   h.t=entry;h.p=p+entry*rd;h.e=e;h.material=material;
+   h.n=-sign(rd)*step(float3(entry-.000002),A);
+}
+float3 blockI(texture2d<float> old,texture2d<float> sky,float2 uv,float t,float one){
+    float2 p=(uv-.5)*aspectI;
+    float out=smoothstep(46.45,47.735,t),turn=smoothstep(46.65,48.966,t);
+    float lift=smoothstep(46.87,47.724,t);
+    float fall=smoothstep(47.711,48.188,t);
+    float bounce=.047*exp(-max(t-48.19,0.)*17.)*abs(sin(26.*max(0.,t-48.19)));
+    float crush=smoothstep(46.561,47.273,t);
+    float open=(1.-smoothstep(48.009,48.609,t));
+    open=2.062*pow(open,.633)+.052*exp(-max(t-48.61,0.)*12.)*abs(sin(29.*max(0.,t-48.61)));
+    float impact=exp(-sq((t-48.604)/.063));
+    float yaw=-.684*turn+.223*smoothstep(48.362,50.373,t);
+    float pitch=.492*lift+.079*smoothstep(47.49,48.3,t)+.04*impact;
+    float3 back=float3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch));
+    float3 right=float3(cos(yaw),0.,-sin(yaw)),up=cross(back,right);
+    float cy=.617+1.54*(1.-fall)+bounce;
+    float3 center=float3(0,mix(cy,1.604-.945*fall,lift),0.);
+    float lens=1.49;
+    float radius=mix(.47+.94*lens,6.16,out)-.895*smoothstep(47.745,48.71,t)+2.838*smoothstep(48.67,50.216,t);
+    float3 ro=center+radius*back,rd=normalize(p.x*right-p.y*up-back*lens);
+    HitI h={100.,float3(0),float3(0),float3(0),0};
+    float w=.47*mix(16./9.,1.,crush);
+    slabI(h,ro,rd,float3(0,cy,0),float3(w,.47,.47),1);
+    // 四壁、皮革衬里、包角、两道铜箍、锁扣与铰轴均独立遮挡。
+    slabI(h,ro,rd,float3(0,.052,0),float3(.646,.073,.646),2);
+    for(int i=0;i<2;i++){
+        float s=(i==0)?-1.:1.;
+        slabI(h,ro,rd,float3(0,.631,s*.598),float3(.641,.568,.044),2);
+        slabI(h,ro,rd,float3(s*.598,.631,0),float3(.044,.568,.586),2);
+        for(int band=0;band<4;band++){
+            float y=(band==0?.117:band==1?.174:band==2?1.139:1.19);
+            float height=y<.14||y>1.16?.019:.006;
+            slabI(h,ro,rd,float3(0,y,.608*s),float3(.65,height,.042),3);
+            slabI(h,ro,rd,float3(.608*s,y,0),float3(.042,height,.65),3);
+        }
+        for(int j=0;j<2;j++){
+            float r=(j==0)?-1.:1.;
+            slabI(h,ro,rd,float3(.602*s,.657,.602*r),float3(.048,.521,.048),3);
+            slabI(h,ro,rd,float3(s*.584,.011,r*.546),float3(.054,.057,.061),4);
+        }
+        slabI(h,ro,rd,float3(.394*s,1.214,-.656),float3(.111,.039,.048),3);
+    }
+    slabI(h,ro,rd,float3(0,1.065,.661),float3(.101,.098,.017),3);
+    slabI(h,ro,rd,float3(0,1.051,.68),float3(.065,.068,.012),2);
+    slabI(h,ro,rd,float3(0,1.066,.699),float3(.021,.035,.015),3);
+    float3 r=ro-float3(0,1.211,-.636),d=rd;
+    r.yz=rotI(r.yz,open);d.yz=rotI(d.yz,open);
+    slabI(h,r,d,float3(0,.075,.636),float3(.659,.071,.659),5);
+    slabI(h,r,d,float3(0,.032,.636),float3(.671,.015,.671),6);
+    slabI(h,r,d,float3(0,.135,.636),float3(.674,.012,.674),6);
+    slabI(h,r,d,float3(0,.145,.636),float3(.605,.006,.607),7);
+    slabI(h,r,d,float3(0,.029,1.306),float3(.056,.072,.024),6);
+    float3 base=voidI(p,t,one);
+    float3 gold=float3(1.,.646,.288),light=float3(.594,.878,1.);
+    float3 col=base;
+    float3 ray=ro+rd*h.t;
+    if(h.material==0){
+        float k=(-.05-ro.y)/min(-.0001,rd.y);
+        float2 floorP=(ro+k*rd).xz;
+        float ripple=length(floorP)-1.;
+        float safe=smoothstep(-8.,-.19,rd.y*20.);
+        float dark=exp(-1.71*dot(floorP,floorP));
+        col=col*(1.-.964*dark*safe)+safe*(.016+.085*edgeI(ripple,.28))*float3(.275,.631,.873);
+        col+=.7*gold*edgeI(p.y-.21,.065)*edgeI(p.x+.1,.129)*smoothstep(47.484,48.525,t);
+    }else{
+        float3 e=h.e-abs(h.p),n=h.n;
+        float edge=min(max(e.x,e.y),min(max(e.y,e.z),max(e.z,e.x)));
+        float3 normal=normalize(sign(h.p)*(1.-smoothstep(.0,h.material==1?.02:.012,e))+.3*n);
+        if(h.material>=5)normal.yz=rotI(normal.yz,-open);
+        float3 reflected=reflect(rd,normal);
+        float face=saturate(dot(normal,-rd));
+        float rim=pow(1.-face,3.);
+        float stripe=pow(saturate(dot(reflected,normalize(float3(-.87,1.12,.372)))),10.);
+        float shine=pow(saturate(dot(reflected,normalize(float3(.78,.662,.5)))),16.);
+        float grain=hash(floor(h.p.xy*542.+h.p.z*47.));
+        float3 diffuse=float3(.012,.029,.048)+float3(.065,.174,.231)*(.29+.71*abs(normal.y))*(.8+.26*grain);
+        float3 glint=light*(stripe+.24*rim+.11*max(0.,normal.y))+gold*shine;
+        if(h.material==1){
+            float2 coord=(abs(n.z)>.5)?h.p.xy:(abs(n.x)>.5?float2(h.p.z,h.p.y):h.p.xz);
+            float2 scale=abs(n.x)>.5?float2(.47):float2(w,.47);
+            float2 q=.5+.5*coord/scale*float2(1.,-1.);
+            float3 memory=old.sample(clampS,q).rgb;
+            float3 stratus=skyI(sky,q,t);
+            col=abs(n.z)>.5?mix(memory,stratus,.221*lift):mix(stratus,memory,.126);
+            col*=mix(1.,.62+.29*face,lift);
+            col+=lift*(.392*glint+light*(.475*edgeI(edge,.005)+.18*edgeI(edge,.031)));
+        }else if(h.material==3||h.material==6){
+            col=gold*(.311+.443*abs(normal.y)+.083*grain+.243*abs(normal.x))+glint+.235*gold*edgeI(edge,.003);
+        }else{
+            float2 board=abs(n.z)>.5?h.p.xy:(abs(n.y)>.5?h.p.xz:h.p.zy);
+            float2 pc=abs(board);
+            float path=abs(max(pc.x-.51,pc.y-.442));
+            float ring=length(board)-.253;
+            float corner=abs(length(pc-float2(.513,.443))-.063);
+            float filigree=.791*edgeI(path,.003)+.63*edgeI(path-.018,.0022)+.72*edgeI(corner,.0028);
+            float tick=abs(fract(atan2(board.y,board.x)*36./TAU)-.5);
+            filigree+=edgeI(ring,.005)+.48*edgeI(ring+.047,.003)+.46*edgeI(ring-.025,.002);
+            filigree+=.7*step(tick,.114)*smoothstep(-.053,-.036,ring)*(1.-smoothstep(-.007,.005,ring));
+            filigree+=.79*edgeI(pc.y-.62*pc.x,.004)*smoothstep(-.23,-.22,ring)*(1.-smoothstep(-.072,-.064,ring));
+            col=diffuse+.395*glint+.027*grain+gold*(.083*rim+filigree*.73)+light*.11*edgeI(edge,.006);
+        }
+        if(h.material>1)col+=float3(.15,.548,.838)*edgeI(ray.y-1.212,.07)*(.115+.761*fall);
+    }
+    float3 seam=float3(.465,.281,.123)*edgeI(p.y+.13,.047)*edgeI(p.x,.29);
+    col+=seam*fall*2.431+light*impact*edgeI(p.y+.139,.012)*1.23;
+    col+=light*(.24*impact+.148*edgeI(t-48.773,.211))*edgeI(length(p-float2(0,-.117)),.317);
+    return mix(col,base,smoothstep(49.06,50.013,t));
+}
+
+float3 bitsI(float2 uv,float t,float one,float3 base,texture2d<float> sky,texture2d<float> art,
+             device const int* bins,device const Leaf05i* leaves){
+    float2 p=(uv-.5)*aspectI;
+    int bin=int(uv.x*32.)+32*int(uv.y*18.);
+    float film=smoothstep(49.47,50.417,t);
+    float change=smoothstep(50.435,51.731,t);
+    float3 col=mix(base,skyI(sky,uv,t)*.696,film);
+    float3 artUnder=art.sample(clampS,(float2(19.,1.)+uv*float2(559.,559.*9./16.))/float2(640.,720.)).rgb;
+    col=mix(col,artUnder,change);
+    float frame=floor(t*60.);
+    float speed=smoothstep(48.608,48.918,t);
+    float scan=hash(float2(floor(uv.y*257.),floor(frame*.434)));
+    float line=uv.y+.028*scan+.081*uv.x;
+    float sweep=1.-smoothstep(.021,.144,abs(line-(t-50.629)*1.123));
+    float snow=smoothstep(50.214,50.847,t)*(1.-smoothstep(51.354,51.86,t));
+    float sample=hash(floor(uv*float2(811,455))+float2(frame,43.*frame));
+    for(int j=bins[bin];j<bins[bin+1];j++){
+        Leaf05i L=leaves[bins[j]];
+        float3 coord=float3(p,1.);
+        float q=dot(L.iz.xyz,coord);
+        if(q<.068)continue;
+        float2 st=float2(dot(L.ix.xyz,coord),dot(L.iy.xyz,coord))/q;
+        float3 edge=float3(st,1.-st.x-st.y);
+        float d=min(min(edge.x,edge.y),edge.z);
+        if(d<-.051)continue;
+        float2 tex=L.uv.xy+L.uv.zw*st.x+L.step.xy*st.y;
+        float id=L.ix.w,k=L.iz.w;
+        float r=codaSeed(id);
+        float alpha=smoothstep(-.016,.011,d)*L.iy.w;
+        float3 piece=skyI(sky,tex+float2(.229,.226)*(r-.5)*(1.-k),t);
+        float tint=L.glint.z;
+        piece=mix(piece*float3(.801,.871,1.025),piece,smoothstep(-.51,.21,tint));
+        piece*=.695+.305*abs(tint);
+        piece+=float3(.928,.844,.626)*pow(abs(dot(L.glint.xyz,normalize(float3(.49,.15,-.826)))),24.)*.843;
+        float seam=smoothstep(.01,.591,1.-k);
+        float2 aUV=(float2(19.,1.)+tex*float2(559.,559.*9./16.))/float2(640.,720.);
+        float3 memory=art.sample(clampS,aUV+float2((scan-.5)*.022*sweep,0.)).rgb;
+        float show=smoothstep(50.563,50.944,t+.133*(r-.5)-.81*tex.y);
+        piece=mix(piece,memory,show);
+        float glint=edgeI(d,.018)*(.62+.741*r)*(.35+.65*abs(tint))*(1.-change)*(.323+.677*(1.-k));
+        piece+=float3(.583,.891,1.18)*glint;
+        piece+=.137*seam*float3(.36,.71,.91)*edgeI(d,.106);
+        col=mix(col,piece,alpha);
+    }
+    col+=float3(.117,.3,.5)*(sample-.13)*snow*(.291+.98*sweep);
+    col=mix(col,float3(sample*.968+.028),snow*(.072+.39*sweep+.113*step(.92,scan)));
+    col+=snow*(scan-.5)*.093;
+    col+=float3(.486,.945,1.)*snow*.048*edgeI(line-(t-50.629)*1.123,.0041);
+    col+=moteI(p,t*4.,2.3,48.,one)*.611*speed*(1.-change);
+    return mix(col,artUnder,smoothstep(51.642,51.843,t));
+}
+float jigsawI(float2 st,float signV){
+    // 上下与左右两组扣榫。位置随棋盘奇偶互换，使相邻边严格互补。
+    float2 q=abs(st);
+    float horizontal=q.x-.5,vertical=q.y-.5;
+    float e=length(float2(q.x-.542,st.y))-.130;
+    float f=length(float2(st.x,q.y-.542))-.130;
+    float a=length(float2(q.x-.458,st.y))-.130;
+    float b=length(float2(st.x,q.y-.458))-.130;
+    float side=signV>.5?min(horizontal,e):max(horizontal,-a);
+    float cap=signV>.5?max(vertical,-b):min(vertical,f);
+    return max(side,cap);
+}
+float3 piecesI(float2 uv,float t,float one,float3 real,float3 crop,texture2d<float> art,texture2d<float> alpha,
+               texture2d<float> sky,device const int* bins,device const Leaf05i* leaves){
+    float2 p=(uv-.5)*aspectI;
+    float2 root=(crop.xy+uv*float2(crop.z,crop.z*9./16.))/float2(640.,720.);
+    float3 film=art.sample(clampS,root).rgb;
+    float person=alpha.sample(clampS,root).r;
+    float appear=smoothstep(51.863,52.582,t);
+    float vanish=smoothstep(55.104,56.946,t);
+    float3 hole=voidI(p,t,one)+float3(.024,.043,.086);
+    hole+=float3(.074,.161,.219)*hazeI(float2(p.x*5.+t,p.y*9.));
+    hole+=float3(.161,.324,.494)*edgeI(length(p-float2(-.156,-.138)),.141)*smoothstep(53.32,54.187,t);
+    float fx=hash(float2(floor(uv.y*431.),floor(t*27.)));
+    hole+=float3(.011,.023,.03)*fx;
+    float3 col=mix(film,hole,person);
+    float2 off=float2(.0017,.0014);
+    float border=max(abs(person-alpha.sample(clampS,root+off).r),abs(person-alpha.sample(clampS,root-off).r));
+    col+=float3(.481,.846,1.)*border*smoothstep(52.594,54.413,t)*.793;
+    int bin=int(uv.x*32.)+32*int(uv.y*18.);
+    for(int j=bins[bin];j<bins[bin+1];j++){
+        Leaf05i L=leaves[bins[j]];
+        float3 coord=float3(p,1.);
+        float q=dot(L.iz.xyz,coord);
+        if(q<.075)continue;
+        float2 st=float2(dot(L.ix.xyz,coord),dot(L.iy.xyz,coord))/q;
+        if(any(abs(st)>.72))continue;
+        float d=jigsawI(st,L.step.z);
+        float k=L.iz.w,s=codaSeed(L.ix.w),aa=clamp(one*.0082*(length(L.ix.xy)+length(L.iy.xy))/q,.006,.032);
+        if(d>.051)continue;
+        float2 tex=L.uv.xy+L.uv.zw*st.x+L.step.xy*st.y;
+        if(any(tex<0.)||any(tex>1.))continue;
+        float mask=alpha.sample(clampS,tex).r;
+        if(mask<.004)continue;
+        float weight=mask*L.iy.w;
+        float edge=edgeI(d,.0048+.0067*appear)*appear;
+        float3 piece=art.sample(clampS,tex).rgb;
+        float shine=pow(abs(dot(L.glint.xyz,normalize(float3(.645,.161,.581)))),12.);
+        float hot=smoothstep(.031,.381,k);
+        float3 icy=float3(.425,.831,1.),amber=float3(1.1,.779,.411);
+        float3 rim=mix(icy,amber,s);
+        piece*=.76+.24*abs(L.glint.z);
+        piece+=rim*(shine*.65*hot+.074*hot);
+        piece=mix(piece,skyI(sky,tex*float2(1.,2.),t),.62*smoothstep(.297,.817,k));
+        piece+=rim*.751*edge;
+        float inside=1.-smoothstep(-aa,aa,d);
+        col=mix(col,piece,weight*inside);
+        col+=weight*rim*hot*edgeI(d,.022)*.328;
+    }
+    col=mix(film,col,appear);
+    float scatter=smoothstep(52.57,54.68,t)*(1.-smoothstep(55.622,56.881,t));
+    col+=scatter*(.542*moteI(p+float2(t*.3,t*.25),t,2.,32.,one)+.41*moteI(p+float2(t*.28,t*.22),t*1.4,.7,58.,one));
+    // 纸上的字从空出来的人形开始渗透，向余下画幅推进。保留被拥抱者的轮廓到最后。
+    float grain=hazeI(p*float2(4.2,7.)+float2(.03*t,0));
+    float field=1.691*vanish-.424-.68*uv.x+.211*uv.y+.248*person+.19*(grain-.5);
+    float cut=smoothstep(-.115,.226,field);
+    col+=float3(.142,.104,.057)*edgeI(field-.043,.041)*vanish;
+    return mix(col,real,cut);
+}
+
+
+// 05j 追加摄影
+
+// 神经元、引脚、光纤都由 vault05n::play 在另一台相机中投影到实际深度。
+// 原件上的发丝、衣领和五官分成不同深度的采样点，只让连接和相位流动。
+// 识别出她的瞬间，视线沿眼睛向前穿过，回到同一支摄像头前。
+float3 memory05m(texture2d<float> figure,float2 p,float a,float through,float beat,float pix){
+    float growth=smoothstep(.08,1.58,a);
+    float scale=mix(1.17,.647,growth)*(1.-.87*through);
+    float2 centre=float2(.443,.292)+float2(.109,-.010)*through;
+    float2 unit=float2(1.65517241,1.);
+    float2 at=centre+p*unit*scale;
+    if(any(at<0.)||any(at>1.))return float3(0.);
+    float4 src=figure.sample(clampS,at);
+    float2 dx=float2(max(.0021,pix*scale*1.78),0.),dy=float2(0.,max(.00128,pix*scale*1.21));
+    float4 x1=figure.sample(clampS,at+dx),x0=figure.sample(clampS,at-dx);
+    float4 y1=figure.sample(clampS,at+dy),y0=figure.sample(clampS,at-dy);
+    float outline=saturate(1.76*(length(x1.rgb-x0.rgb)+length(y1.rgb-y0.rgb))+.53*(abs(x1.a-x0.a)+abs(y1.a-y0.a)));
+    float shade=dot(src.rgb,float3(.306,.559,.135));
+    float hair=saturate((src.x-src.z)*2.28);
+    float2 np=(at-centre)/unit;
+    float seed=waveI(27.*np+5.4);
+    float front=length(np)*2.14+.221*seed+.107*abs(np.x-.22*np.y);
+    float spark=1.12*growth-front;
+    float draw=smoothstep(-.114,.154,spark);
+    float shine=edgeI(spark,.057);
+    float height=shade*.047+hair*.009;
+    float2 point=np/(1.+height)*226.;
+    float2 dotp=fract(point)-.5;
+    float dotgrid=edgeI(length(dotp),.184+.034*beat);
+    float raster=1.-smoothstep(.024,.231,abs(fract((np.y+height*.143)*177.)-.5));
+    float pulse=edgeI(fract(6.73*np.y-1.38*a+.147*sin(11.*np.x))-.5,.073);
+    float3 ink=mix(float3(.417,.824,1.02),float3(1.08,.52,.384),hair*.898);
+    float3 face=ink*(.09+.573*dotgrid+.152*raster)*shade;
+    float3 gleam=mix(ink,float3(.947,.916,1.14),.612);
+    float3 col=face+outline*gleam*(.345+.454*dotgrid+.243*pulse);
+    col+=src.a*ink*(.038+.042*beat)*pulse;
+    col=col*(.908+.136*beat)*draw+ink*shine*(.218*src.a+.31*outline);
+    return col*smoothstep(0.,.047,at.y)*(1.-smoothstep(.64,.88,at.y));
+}
+// 原画直推。只算透光的范围，不更改原画或隧道纹理的取样位置。
+float3 enter05n(float3 view,float3 passage,float2 uv,float2 focus,float f,float one,bool last){
+    float age=f-(last?13634.:5564.);
+    if(age<=0.)return view;
+    float end=last?31.:35.;
+    if(age>=end)return passage;
+    float2 p=(uv-focus)*aspectI;
+    float r=length(p);
+    float a=age/end;
+    // 原景里先映出实际几何的高光，随着瞳孔占满画幅，暗部依次让出原景。
+    // 全程两次等坐标采样，不做径向模糊、扭曲或光丝拉长，也没有独立圆边。
+    float value=max(passage.r,max(passage.g,passage.b));
+    float dark=1.-smoothstep(.077,.725,dot(view,float3(.35,.48,.17)));
+    float spread=smoothstep(.03,.99,a);
+    float at=.145+.69*pow(saturate(r/.918),.696);
+    float first=at-.129*dark-.166*smoothstep(.13,.77,value);
+    float amount=smoothstep(first-.154,at+.143,spread);
+    amount*=smoothstep(.02,.275,a);
+    return mix(view,passage,amount);
+}
+float3 interiorI(float2 uv,float f,float pix,float energy,float2 eye,
+                 texture2d<float> src,texture2d<float> figure,texture2d<float> memory){
+    float3 view=src.sample(clampS,uv).rgb;
+    if(f<5564.||f>=5808.)return view;
+    float3 col=enter05n(view,memory.sample(clampS,uv).rgb,uv,eye,f,pix,false);
+    if(f<5599.)return col;
+    float2 p=(uv-.5)*aspectI;
+    float r=length(p),a=(f-5599.)/60.;
+    float beat=saturate(energy*.826);
+    float lift=smoothstep(5621.,5664.,f)*(1.-smoothstep(5713.,5739.,f));
+    float through=smoothstep(5717.,5784.,f);
+    if(lift>0.){
+       // 采样像在传感器前从侧面的突触之间显影。让开五官，保留两侧每一根引脚。
+       col*=1.-lift*(.79-.69*smoothstep(.151,.562,r));
+       col+=lift*memory05m(figure,p,a-.367,through,beat,pix);
+    }
+    // 出口与会谈室由同一次深度测试决定。这里不再采样、合成第二张房间图。
+    return col;
+}
+float3 time05n(float2 uv,float f,float pix,float2 eye,float3 view,texture2d<float> hall){
+    float3 projected=hall.sample(clampS,uv).rgb;
+    float3 c=enter05n(view,projected,uv,eye,f,pix,true);
+    // 读数已经越过上边缘才加速。半角投影向前收拢，沿实体灯轨的纵深方向积累余光。
+    // 不改冈部的眼睛和前段仪表。仅末端约半秒允许轴向拉伸。
+    if(f>13696.&&f<13728.){
+        const float2 format=float2(16./9.,1.);
+        float2 d=(uv-.5)*format;
+        float r=max(length(d),.0001);
+        float2 n=d/r;
+        float speed=smoothstep(13696.,13722.,f);
+        float tanY=1.216;
+        float theta=atan(r*tanY);
+        float halfAngle=tan(theta*.5);
+        float beta=.614*speed;
+        float projected=2.*atan(halfAngle*sqrt((1.-beta)/(1.+beta)));
+        float entry=tan(projected)/tanY;
+        float2 here=.5+n*entry/format;
+        float3 sharp=hall.sample(clampS,here).rgb;
+        float3 sum=float3(0.);float weight=0.;
+        for(int i=0;i<91;i++){
+            float u=(float(i)+.5)/91.;
+            float lens=entry*exp(-1.88*speed*u);
+            float2 offset=n*lens/format;
+            float3 source=hall.sample(clampS,.5+offset).rgb;
+            float w=.325+1.38*sq(1.-u);
+            float cut=smoothstep(.142,.608,max(max(source.r,source.g),source.b));
+            sum+=w*source*cut;weight+=w;
+        }
+        float3 light=sum/weight;
+        float boost=speed*smoothstep(.004,.165,r);
+        float3 glow=light*(1.74+1.486*speed)*float3(1.09,1.461,1.62);
+        c=mix(c,sharp*(1.-.649*boost)+glow*boost,smoothstep(13696.,13704.,f));
+    }
+    if(f<13716.)return c;
+    // 实体机位直行到摄影闸门合拢。最后一声吉他直接接曲名。
+    float2 p=abs(uv-.5);
+    float halfH=.505*(1.-smoothstep(13716.,13726.,f));
+    float halfW=.505*(1.-smoothstep(13724.,13729.,f));
+    float coverage=1.-smoothstep(-.61*pix,.67*pix,max(p.y-halfH,p.x-halfW));
+    return c*coverage*(1.-smoothstep(13724.,13727.,f))+codaSpark(uv,f/60.);
+}
+// 穿过乳剂，从她的眼睛向下找到花纹纸杯。同一杯口接通咖啡店三维机位。
+float3 keepsakeI(float2 uv,float t,float pix,float3 plate,texture2d<float> art){
+    if(t<104.535)return plate;
+    float approach=smoothstep(104.81,105.656,t);
+    float move=saturate((t-104.01)/3.93);
+    float mag=mix(1.046+.397*move,4.52,approach);
+    float2 centre=mix(float2(.515+.097*move,.493-.034*move),float2(.572,.732),approach);
+    float2 at=(uv-.5)/mag+centre;
+    float3 cg=art.sample(clampS,at).rgb;
+    float2 p=(uv-.5)*aspectI;
+    float2 ray=at-float2(.59,.064);
+    float flare=exp(-sq((ray.x+.27*ray.y+.063*sin(.74*t))/.179));
+    cg*=float3(1.03,1.,.971)*(.99+.017*hazeI(float2(26.,42.)*p)-.12*dot(p,p));
+    cg+=float3(1.,.812,.569)*.084*flare+.124*moteI(p+float2(.011,.031)*t,t,.211,17.,pix);
+    if(t<105.10)return mix(plate,cg,smoothstep(104.545,105.088,t));
+    // 窗帘的投光跟着摄影机扫过桌面，手指消隐后才看到空杯旁的奶精。
+    float u=smoothstep(105.347,106.016,t);
+    float x=1.813*u-.417-uv.y+.169*(.5-uv.x);
+    float wet=smoothstep(-.302,.376,x);
+    float3 col=mix(cg,plate,wet);
+    float shine=exp(-sq(x/.196))*.178;
+    return mix(mix(col,float3(1.,.95,.826),shine),plate,smoothstep(105.988,106.046,t));
+}
+
+kernel void dream05i(texture2d<float> old[[texture(0)]],texture2d<float> art[[texture(1)]],
+ texture2d<float> matte[[texture(2)]],texture2d<float,access::write> dst[[texture(3)]],texture2d<float> sky[[texture(4)]],texture2d<float> walk[[texture(5)]],texture2d<float> light[[texture(6)]],
+ constant float4* params[[buffer(0)]],device const int* bins[[buffer(1)]],device const Leaf05i* leaves[[buffer(2)]],
+ uint2 xy[[thread_position_in_grid]]){
+    float2 resolution=float2(dst.get_width(),dst.get_height());
+    float2 uv=(float2(xy)+.5)/resolution;
+    float one=1./resolution.y,t=params[0].x;
+    int shot=int(params[0].z);
+    float3 col=old.read(xy).rgb;
+    if(shot==5){
+        if(t<51.844){
+            col=t<50.04?blockI(old,sky,uv,t,one):voidI((uv-.5)*aspectI,t,one);
+            if(t>=48.57)col=bitsI(uv,t,one,col,sky,art,bins,leaves);
+        }else col=piecesI(uv,t,one,col,params[1].xyz,art,matte,sky,bins,leaves);
+    }
+    else if(shot==6)col=passingJ(uv,t,one,col,art,matte,sky,walk,light,params[1].w);
+    else if(shot==7)col=interiorI(uv,params[0].y,one,params[1].w,params[1].xy,old,art,sky);
+    else if(shot==12)col=time05n(uv,params[0].y,one,params[1].xy,col,sky);
+    else if(shot==8)col=keepsakeI(uv,t,one,col,art);
+    else if(shot==9)col=photoJ(uv,t,one,col,art,sky);
+    else if(shot==10)col=flightJ(uv,t,one,old);
+    else if(shot==11)col=echo05m(uv,params[0].y,one,params[1],col,art,matte,sky,walk,light);
+    dst.write(float4(saturate(col),1.),xy);
+}

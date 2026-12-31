@@ -1,0 +1,71 @@
+    if(type==35){
+       // The editor is part of the refraction prepass. A finite wet cap enlarges
+       // a few real strokes of text without hiding the whole line.
+       float2 n=float2(dot(N,f.axisX.xyz),-dot(N,f.axisY.xyz));
+       float2 g=screen-n*float2(.0098,.0174)*smoothstep(.13,.66,nv);
+       float3 bg=background.sample(clampS,g).rgb;
+       float r=pow(1.-nv,2.25);
+       float glint=exp2(-dot(n-float2(-.32,-.44),n-float2(-.32,-.44))*86.);
+       float faint=exp2(-sq((n.y-.39)*19.))*smoothstep(.31,.87,n.x);
+       light=bg*(.934-r*.35)+.132*reflection+float3(.521,.817,.920)*r*.61+
+          (glint*1.71+faint*.76)*float3(1.,.951,.85);
+       if(v.extra.w>741.5 && v.extra.w<742.5){
+          // 纸上透明压片的最后一滴。弧形亮边来自表面法线，折射只读取背后的原字。
+          float2 q=v.local.xy;
+          float radius=saturate(length(q));
+          float aa=max(.014,.65*fwidth(radius));
+          float meniscus=smoothstep(.79-aa,.988+aa,radius);
+          float arc=exp2(-sq((radius-.854)/(.044+aa)));
+          float line=exp2(-sq((radius-.632)/(.105+aa)));
+          float2 lamp=normalize(float2(-.5,.87));
+          float hemi=dot(q,lamp);
+          float reflectance=.05+.39*meniscus+.18*r;
+          float2 offset=n*float2(.014,.0249)*(.21+.79*nv);
+          float3 through=background.sample(clampS,screen-offset).rgb;
+          float3 skyLight=float3(.61,.842,1.)*max(0.,hemi+.34);
+          float white=arc*pow(saturate(hemi+.21),4.)+line*pow(saturate(-hemi+.28),6.);
+          float blink=exp2(-sq(length(q-float2(-.325,.554))/.118));
+          light=mix(through*float3(.88,.927,.959),.18*reflection+.46*skyLight,reflectance)+
+            float3(1.04,1.,.91)*(1.14*white+2.01*blink+.49*glint);
+       }
+    }
+    // 秋叶原的街面只取网格局部空间坐标。贴图通道与字形图集均不参与。
+    if(type>=86 && type<=89){
+       float2 xz=v.local.xz;
+       float2 footprint=max(fwidth(xz),float2(.0001));
+       float width=max(footprint.x,footprint.y);
+       float fine=1.-smoothstep(.013,.104,width);
+       float broad=ns(tex,xz*.00134)-.5;
+       float chips=(ns(tex,xz*.0632)-.5)*fine;
+       float speckle=(ns(tex,xz*.0115)-.5)*(1.-smoothstep(.061,.341,width));
+       if(type==86||type==87){
+           float block=1.-smoothstep(8.54,8.76,abs(xz.y+12.57));
+           float road=abs(fract((xz.y+12.57)/4.093)-.5)*4.093;
+           float tyres=exp2(-sq((road-.789)*3.41))*block;
+           float seams=1.-smoothstep(.008,.038+width*.27,abs(fract((xz.y+12.57)/4.093+.0009)-.5)*4.093);
+           float run=ns(tex,xz*float2(.00052,.0107));
+           float patch=1.+.175*broad+.179*speckle+.241*chips;
+           float curb=smoothstep(7.98,9.57,abs(xz.y+12.57))*(1.-smoothstep(9.57,11.06,abs(xz.y+12.57)));
+           if(type==86){
+               light*=patch*(.939+.115*(run-.39)-tyres*.136-block*.109*seams-.26*curb);
+           }else{
+               float worn=smoothstep(.192,.419,chips+.086*speckle);
+               light*=patch*(.954-.159*tyres-.47*worn);
+           }
+           // 梁底和沿街建筑的漫反射遮挡。参照物始终跟随模型，在反向镜头也不漂移。
+           float arcade=(1.-smoothstep(4.3,10.61,abs(xz.x+4.55)));
+           float wall=(1.-smoothstep(.01,3.2,abs(xz.x-.13)))*smoothstep(-2.,4.,xz.y);
+           light*=1.-.22*arcade-.18*wall;
+       }else if(type==88){
+           float2 cell=xz/float2(.47,.326);
+           cell.x+=.5*floor(cell.y);
+           float2 g=abs(fract(cell)-.5);
+           float2 aa=min(float2(.49),footprint/float2(.47,.326));
+           float2 border=smoothstep(float2(.488)-aa*.52,float2(.497)+aa*.52,g);
+           float joint=max(border.x,border.y)*(1.-smoothstep(.075,.36,width));
+           float shade=(hash(floor(cell))-.5)*(1.-smoothstep(.153,.58,width));
+           light*=(.963+.128*shade+.14*chips+.056*broad-.321*joint);
+       }else{
+           light*=.899+.86*chips+.62*speckle+.291*broad;
+       }
+    }

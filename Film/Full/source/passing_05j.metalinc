@@ -1,0 +1,197 @@
+// 擦肩。人、街景、余光的速度各不相同。亮处始终来自两个人中间的空隙。
+float4 passingLayerJ(texture2d<float> art,texture2d<float> matte,float2 q,float side){
+    float a=matte.sample(clampS,float2((clamp(q.x,.0005,.9995)+side)*.5,q.y)).r;
+    a*=step(.001,q.x)*step(q.x,.999);
+    return float4(art.sample(clampS,q).rgb,a);
+}
+float3 transitJ(float2 p,float t,float power,float pix){
+    float3 k=float3(.004,.009,.027);
+    float r=length(p);
+    float2 q=p*float2(.92,1.18);
+    float f=hazeI(q*3.55+float2(-.03,.046)*t);
+    float gaseous=exp(-sq(3.7*(q.y+.31*q.x+.284*(f-.461))));
+    k+=(.55+.45*cos(2.*q.x))*float3(.022,.095,.151)*pow(f,2.2)*gaseous*4.1;
+    k+=float3(.094,.031,.081)*f*f*(1.-gaseous);
+    for(int i=0;i<4;i++){
+       float j=float(i);
+       float2 v=q*(18.+j*14.)/(1.+power*(.13+j*.39))+float2(-.54*t,.112*t)+39.5*j;
+       float2 a=floor(v);
+       float seed=hash(a+92.2);
+       float2 x=fract(v)-.19-float2(hash(a+121.),hash(a+22.))*.62;
+       float w=clamp(pix*(9.+j*6.5)+.006*seed,.007,.048);
+       float s=edgeI(length(x),w)*pow(seed,6.)*(.76+.26*cos(t*3.31+107.*seed));
+       k+=mix(float3(.168,.635,1.),float3(1.,.747,.495),hash(a+28.))*s*2.92;
+    }
+    return k*(1.-.38*smoothstep(.3,1.12,r));
+}
+// 视觉 A。眼睛里有一层很薄的玻璃反射，虹膜径向纤维和神经放电共用同一个轴。
+float3 irisJ(float2 p,float2 uv,float3 scene,float t,float pix,float3 sky){
+    float d=smoothstep(68.036,69.49,t);
+    float2 z=p/(.158+.448*d+.197*smoothstep(69.12,70.40,t));
+    z.x*=1.+2.712*(1.-smoothstep(68.50,69.45,t));
+    float r=length(z*float2(1.10,.91));
+    float theta=atan2(z.y,z.x);
+    float k=theta+.066*sin(4.*theta+1.9*r+.34*t)+.027*t;
+    float grain=hazeI(float2(k*37.,r*5.1-1.1*t));
+    float rays=cos(k*207.+12.*grain)*.087+grain;
+    float iris=exp(-sq((r-.762)/.256));
+    float rim=edgeI(r-.957,.017);
+    float fire=edgeI(r-.376,.015);
+    float3 a=mix(float3(.114,.044,.118),float3(.052,.478,.671),smoothstep(68.62,69.763,t));
+    float3 c=sky*(.38+.62*(1.-smoothstep(.36,.433,r)))+float3(.026,.009,.05);
+    c+=a*(iris*(1.41*rays+.19)+rim*.37)+float3(.997,.604,.298)*fire*(grain*.88+.18);
+    c+=float3(.875,.83,1.)*edgeI(length(z-float2(-.411,-.436)),.09)*.974;
+    float eff=smoothstep(68.064,68.996,t);
+    return mix(scene,c,eff*(1.-smoothstep(.81,1.65+2.9*eff,r-.55*eff)));
+}
+// 视觉 C。两道肩线成为发光的裂隙，透视上先看到门的侧壁，再从中心穿出。
+float3 seamJ(float2 p,float x,float t,float3 street,float3 sky,float one){
+    float f=smoothstep(67.521,70.55,t),e=smoothstep(67.28,68.46,t);
+    float2 uv=rotI(p,-.285*(1.-e)+.031);
+    float R=.016+.061*e+.716*f*f+.52*smoothstep(69.93,70.981,t);
+    float2 z=uv/float2(.291+.714*f,1.);
+    float dist=length(z)-R;
+    float2 angle=normalize(z+float2(.00001));
+    float3 color=mix(float3(1.,.361,.096),float3(.116,.728,1.27),smoothstep(-.7,.7,angle.x));
+    float glow=edgeI(dist,.014+one);
+    float3 c=mix(street,sky,smoothstep(-.016,.017,-dist));
+    c+=color*(glow*1.38+edgeI(dist,.046)*.386+.22*edgeI(dist,.125));
+    for(int n=0;n<9;n++){
+        float j=float(n);
+        float perimeter=(1.+j*.057+.019*sin(t*3.6+j*.63))*R;
+        float a=atan2(z.x,z.y)+t*.24+j*.713;
+        float stops=smoothstep(-.388,.296,cos(a*4.+1.2*j));
+        float arc=edgeI(length(z)-perimeter,.00145+one*.47);
+        c+=mix(color,float3(.991,.854,.634),.272)*arc*stops*.843;
+    }
+    return mix(street,c,smoothstep(67.378,68.291,t));
+}
+float3 passingJ(float2 uv,float t,float one,float3 next,texture2d<float> art,texture2d<float> matte,texture2d<float> farA,texture2d<float> farC,texture2d<float> light,float mode){
+    if(t<=65.068||t>=71.228)return next;
+    float frameNo=round(t*60.);
+    bool fly=mode>1.5&&mode<2.5;
+    // #04007 速度截断，整幅停 22 帧。#04029 按原有星点曝光时钟接回。
+    float running=t;
+    if(fly)t=frameNo<4007.?min(67.15,t+22./60.):ashClock05l(max(t,67.15));
+    float2 p=(uv-.5)*aspectI;
+    float go=smoothstep(65.13,67.72,t);
+    float exit=smoothstep(67.25,69.668,t);
+    float field=smoothstep(65.077,65.526,t);
+    float xEye=smoothstep(66.688,68.899,t);
+    float2 frame=uv;
+    float2 centre=float2(.851,.528);
+    float2 look=float2(.5)+float2(.008*go,-.006*go);
+    float zoom=1.036+.022*go;
+    if(mode<1.5){
+        float sight=smoothstep(66.613,68.625,t);
+        float arc=smoothstep(66.327,68.518,t);
+        zoom+=.937*arc+9.68*pow(xEye,3.47);
+        look=mix(look,centre+float2(.021*go,0.),sight);
+    }
+    float2 q=look+(frame-.5)/zoom;
+    float drift=mode<1.5?.0:exit;
+    float2 qO=q+float2(.015*go+.26*drift,.005*sin(4.*go));
+    float2 qK=q-float2(.021*go+.21*drift,0.);
+    float4 o=passingLayerJ(art,matte,qO,0.);
+    float4 k=passingLayerJ(art,matte,qK,1.);
+    // 转用同一套原画 A 与 C 的两侧，只取路人。背光不会留下一圈原主角的负影。
+    float walkTime=fly?mix(min(running,4007./60.),t,smoothstep(67.15,68.37,t)):t;
+    float travel=saturate((walkTime-65.05)/4.721);
+    float2 bq=(q-.5)*1.062+.5;
+    float3 back=float3(.999,.999,1.);
+    float left=bq.x+.136+.185*travel;
+    float3 l=farC.sample(clampS,float2(left,bq.y)).rgb;
+    back=mix(back,l,(1.-smoothstep(.258,.304,left))*smoothstep(-.044,.032,left));
+    float mid=bq.x-.227-.379*travel;
+    float3 v=farA.sample(clampS,float2(mid,(bq.y-.042)*.994)).rgb;
+    float edge=.291+.104*smoothstep(.38,.646,bq.y);
+    float see=smoothstep(-.008,.05,mid)*(1.-smoothstep(edge-.051,edge,mid));
+    back=mix(back,v,see*.92);
+    float far=bq.x-.018+.132*travel;
+    float3 bdy=farC.sample(clampS,float2(far,.994*bq.y-.028)).rgb;
+    float seen=smoothstep(.812,.856,far)*(1.-smoothstep(.953,1.018,far));
+    back=mix(back,bdy,seen*.956);
+    float breath=smoothstep(65.764,66.71,t)*(1.-smoothstep(66.951,67.558,t));
+    if(fly){
+        float streetFade=smoothstep(3971.,4006.75,frameNo);
+        back=mix(next,back,streetFade);
+        breath*=smoothstep(67.15,67.48,t);
+    }
+    float3 scene=mix(back,o.rgb,o.w);
+    float shimmer=hazeI(float2(qK.x*5.4-t,qK.y*13.39+3.*t));
+    float hollowness=.306+.437*smoothstep(.27,.86,qK.y);
+    float3 figure=mix(k.rgb,back,breath*hollowness);
+    float rim=abs(k.w-matte.sample(clampS,float2(.5+.5*qK.x+.00142,qK.y-.002)).r);
+    figure+=breath*float3(.01,.077,.111)*(.9+.16*shimmer);
+    scene=mix(scene,figure,k.w)+rim*breath*float3(.367,.714,.97);
+    float3 stars=transitJ(p,t-67.,exit,one);
+    float night=smoothstep(67.412,69.45,t);
+    float3 c=scene;
+    if(mode<1.5){
+        c=irisJ(p,uv,scene,t,one,stars);
+    }else if(mode<2.5){
+        if(frameNo<4007.){
+            // 由相反方向入画。快门内按各自的银幕速度积分，直到 #04006 仍在运动。
+            // 单人画有完整肩背，先用 A、C。最后几帧前景发束越过白衣后才接 B。
+            float3 total=0.;
+            for(int j=0;j<9;j++){
+               float f=frameNo+.432*(float(j)/8.-.5);
+               float elapsed=max(0.,4007.-f),step=elapsed/51.;
+               float shift=step*(1.142-.174*step);
+               // #03957 落街时两人已冲入画面。前景发束更快，两张侧脸短暂可辨，
+               // 各自在 #03984、#03987 接回原轨迹，#03988 重拍擦过。
+               float2 peak=float2(3963.,3962.5);
+               float2 approach=saturate((peak-f)/float2(9.5,9.));
+               float2 lead=float2(.190,.260)*(1.-approach*approach)*
+                           (1.-smoothstep(peak,float2(3984.,3987.),float2(f)));
+               float2 qa=qO+float2(.3022-shift+lead.x,-.001+.008*sin((f-4007.)*.192));
+               float2 qc=qK+float2(-.1097+shift*1.048-lead.y,.006*sin((f-4007.)*.267));
+               float2 scaleA=float2(1.+.115*step,1.+.096*step);
+               float2 scaleC=float2(1.-.038*step,1.-.043*step);
+               qa=(qa-float2(.445,.293))/scaleA+float2(.445,.293);
+               qc=(qc-float2(.709,.412))/scaleC+float2(.709,.412);
+               float2 ao=clamp(qa,.0001,.9999),ac=clamp(qc,.0001,.9999);
+               float va=matte.sample(clampS,ao*float2(.5,1.),level(0.)).g*float(qa.x>0.&&qa.x<1.);
+               float vc=matte.sample(clampS,ac*float2(.5,1.)+float2(.5,0.),level(0.)).g*float(qc.x>0.&&qc.x<1.);
+               float3 ca=farA.sample(clampS,ao,level(.374)).rgb;
+               float3 cc=farC.sample(clampS,ac,level(.374)).rgb;
+               float4 ab=passingLayerJ(art,matte,qO+float2(-shift,.0),0.);
+               float4 cb=passingLayerJ(art,matte,qK+float2(1.048*shift,.0),1.);
+               float merge=smoothstep(4004.,4007.,f);
+               va=mix(va,ab.w,merge);vc=mix(vc,cb.w,merge);
+               ca=mix(ca,ab.rgb,merge);cc=mix(cc,cb.rgb,merge);
+               float3 tone=mix(float3(.787,.881,.93),float3(1.),smoothstep(3966.,4006.,f));
+               float3 mixA=mix(back,ca*tone,va);
+               total+=mix(mixA,cc*tone,vc);
+            }
+            return total/9.;
+        }
+        float turn=smoothstep(67.044,69.26,t);
+        float curl=turn*1.72-.94*q.y-.24*(1.-q.x)-.26*(shimmer-.23);
+        float keep=1.-smoothstep(-.082,.112,curl);
+        float dark=smoothstep(67.061,68.714,t);
+        float3 world=mix(back,stars,dark);
+        c=mix(world,o.rgb*(1.-.47*dark),o.w*(1.-smoothstep(67.913,69.178,t)));
+        c=mix(c,figure,k.w*keep);
+        c+=k.w*edgeI(curl,.018)*float3(.137,.384,.562);
+        float rush=smoothstep(69.382,69.923,t);
+        float letGo=smoothstep(69.547,70.097,t);
+        float bright=smoothstep(.068,.59,max(next.g,next.b));
+        float conduction=letGo+(1.-letGo)*bright*rush*.89;
+        c=mix(c,next,conduction);
+        if(t>67.15&&t<70.36){
+           float3 photons=light.sample(clampS,uv).rgb;
+           c+=float3(1.)-exp(-1.227*photons);
+        }
+        return mix(next,c,field)+exp(-sq((t-65.348)/.112))*float3(.095,.145,.151)*(.39+.61*edgeI(p.y+.183*p.x,.39));
+
+    }else{
+        c=seamJ(p,uv.x,t,mix(scene,scene*float3(.036,.069,.107),night),stars,one);
+    }
+    float mask=smoothstep(69.98,71.194,t);
+    float born=mask+(1.-mask)*smoothstep(69.895,70.634,t)*smoothstep(.021,.152,dot(next,float3(.26,.61,.13)));
+    if(mode>2.5)born*=1.-smoothstep(.25,.65+.8*mask,length(p))*(1.-mask);
+    c=mix(c,next,born);
+    float glow=exp(-sq((t-65.348)/.112));
+    return mix(next,c,field)+glow*float3(.095,.145,.151)*(.39+.61*edgeI(p.y+.183*p.x,.39));
+}

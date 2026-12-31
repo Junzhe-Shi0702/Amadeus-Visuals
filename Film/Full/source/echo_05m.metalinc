@@ -1,0 +1,102 @@
+// 05m 三次读数。传入的两组坐标来自支架与灯芯的实拍投影。
+// 在朝向管芯的斜面上还原局部图像。图像的宽度、纵深和流速由同一次透视除法决定。
+// 两边只有被照到的一截乳剂可见，亮边和余晖仍沿同一股光流向前。
+float echoGlow05m(float x,float w){return 1./(1.+sq(x/w));}
+float3 echo05m(float2 uv,float f,float one,float4 marks,float3 scene,texture2d<float> observer,texture2d<float> lcd,texture2d<float> greeting,texture2d<float> room,texture2d<float> badge){
+    int chapter=f<11190.?0:(f<11250.?1:2);
+    float start=chapter==0?11088.:(chapter==1?11190.:11255.);
+    float impact=chapter==0?11170.:(chapter==1?11236.:11308.);
+    if(f<start)return scene;
+    float3 color=scene;
+    float2 aspect=float2(1.77777778,1.);
+    float3 amber=float3(1.18,.524,.177),ice=float3(.31,.864,1.12);
+    for(int lane=0;lane<2;lane++){
+        bool high=lane==0;
+        float2 aim=high?marks.xy:marks.zw;
+        float2 p=(uv-aim)*aspect;
+        float h=high?-1.:1.;
+        float dir=h*(chapter==1?-1.:1.);
+        float side=dir*p.x;
+        float tilt=chapter==0?.297:(high?.244:.213);
+        float run=max(0.,side);
+        float bend=tilt*run+.073*run*run+.039*sin(3.6*run);
+        float y=p.y-h*bend;
+        float delay=high?0.:(chapter==0?12.:5.);
+        float edge=impact-(high?3.:.0);
+        float t=clamp((f-start-delay)/(edge-start-delay),.0,1.);
+        float life=smoothstep(.0,.14,t)*(1.-smoothstep(.868,1.,t));
+        float dist=length(p);
+        float3 light=high?(chapter==1?ice:amber):(chapter==1?amber:ice);
+        if(life>.0&&side>0.){
+            // 摄影机附近比较大，经过人物时减速，到达端子前重新加速并缩成一束。
+            float depth=1./(1.+.673*run);
+            float x=run*depth;
+            float slide=.866-1.786*t+1.934*t*t-1.107*t*t*t;
+            slide+=chapter==0?.097*(1.-t):0.;
+            float width=(high?.452:.463);
+            float local=dir*(x-slide)/width;
+            float squeeze=smoothstep(.012,.364,run);
+            float height=(high?.237:(chapter==1?.131:.161))*mix(.017,1.,squeeze)*(1.-.61*smoothstep(.67,1.,t));
+            float v=y*depth/height;
+            float q=abs(v);
+            float lead=abs(local);
+            float fade=life*smoothstep(.0,.082,run)*(1.-smoothstep(.324,.599,lead));
+            float ink=fade*(1.-smoothstep(.368,.494,q));
+            if(ink>.0001){
+                float2 st=float2(local,v);
+                float3 paint;
+                if(chapter==0){
+                    float2 b=float2(.441,.491)+st*float2(.783,.343);
+                    float3 faded=room.sample(clampS,b,level(1.4)).rgb;
+                    float4 face=observer.sample(clampS,float2(.229,.245)+st*float2(.462,.139),level(.0));
+                    paint=high?face.rgb+faded*(1.-face.a):faded;
+                }else if(chapter==1){
+                    if(high){
+                        // 只取液晶屏内侧。画面两端在访客头发出现前渐暗。
+                        float2 at=float2(.486,.482)+float2(.306,.224)*st;
+                        float3 sample=lcd.sample(clampS,clamp(at,float2(.363,.34),float2(.644,.611)),level(.0)).rgb;
+                        paint=mix(sample,sample.bgr*float3(.713,1.,1.11),.364);
+                    }else{
+                        // 暗处的同一列数据反光里，信号露出 Amadeus 原标记。
+                        float2 idx=float2(.666+.02*sin(st.x*19.),.391+.316*st.y);
+                        float3 data=lcd.sample(clampS,idx,level(.0)).rgb;
+                        float2 logoUV=float2(.5,.593)+st*float2(1.28,.468);
+                        float4 logo=badge.sample(clampS,logoUV,level(.0));
+                        paint=.78*data+logo.rgb*float3(1.1,1.29,.814);
+                    }
+                }else{
+                    float2 c=high?float2(.486,.315):float2(.486,.431);
+                    float2 pos=c+st*float2(.658,high?.177:.154);
+                    float4 face=greeting.sample(clampS,pos,level(.0));
+                    if(!high){
+                        // 两张原始嘴型差分。只在影像通过时开口一次。
+                        float speak=smoothstep(11274.,11280.,f)*(1.-smoothstep(11290.,11295.,f));
+                        face=mix(room.sample(clampS,pos,level(.0)),face,speak);
+                    }
+                    paint=face.rgb+float3(.045,.095,.136)*(1.-face.a);
+                }
+                float luma=dot(paint,float3(.26,.586,.154));
+                float scan=.954+.046*sin(716.*v+2.05*t);
+                float3 stock=.841*paint+.164*luma*light;
+                stock=stock*scan+.05*light+.078*scene;
+                color=mix(color,stock,ink*(high?.945:.82));
+            }
+            float line=abs(y)-.466*height/depth;
+            float seam=echoGlow05m(line,1.36*one)+.226*echoGlow05m(line,.009);
+            float flare=echoGlow05m(line,.027)*.111;
+            float filament=echoGlow05m(line-.017*sign(y)*h,one*.661);
+            float spot=echoGlow05m(local+dir*.332,.102);
+            color+=light*fade*(.27+.485*spot)*(seam+flare+.51*filament);
+            float glint=echoGlow05m(line+.027+.019*run,one*.927)*echoGlow05m(local,.265);
+            color+=light*.215*glint*fade;
+            float tip=abs(local+dir*.417);
+            color+=light*.207*fade*echoGlow05m(tip,.024)*echoGlow05m(y,.082);
+        }
+        // 一缕光先于读数达成接触，点亮后不遮挡阴极。第一波随导线继续行至小数点。
+        float lead=1.-smoothstep(.0,.986,t);
+        float power=smoothstep(.62,.96,t)*(1.-smoothstep(edge,edge+(chapter==0?12.:6.),f));
+        float ride=power*echoGlow05m(y,.002+one)*smoothstep(-.008,.03,side)*(1.-smoothstep(.04,.24+lead,side));
+        color+=light*(.263*ride+power*(.46*echoGlow05m(dist,.018)+.088*echoGlow05m(dist,.074)));
+    }
+    return color;
+}

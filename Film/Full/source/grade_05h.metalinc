@@ -1,0 +1,27 @@
+// 印字只占四张独立的遮版。每一帧从当前片层取色；不在底部补播旧场景。
+float letter05(texture2d<float> mattes,float2 pt,float row,float unit){
+    constexpr sampler crisp(coord::normalized,address::clamp_to_edge,filter::linear,mip_filter::linear);
+    if(any(pt<0.)||any(pt>=1.))return 0.;
+    return mattes.sample(crisp,float2(pt.x,(pt.y+row)/4.),level(max(0.,log2(1440.*unit)-.15))).r;
+}
+float3 grade05(float3 c, float2 uv, float t, float pix, texture2d<float> mattes){
+    float2 a=uv*float2(1280.,720.);
+    // 05i 的幻影、穿越和转录均由各自镜头处理。印字只保留曲名下的署名。
+    if(t>231.825){
+       float open=smoothstep(231.893,232.212,t),down=smoothstep(236.62,236.995,t);
+       float shift=(1.-open)*10.;
+       float2 r=a-float2(0,shift);
+       float field=letter05(mattes,r/float2(1280.,720.),1.,pix);
+       float opacity=smoothstep(231.914,232.201,t-.000268*max(r.y-286.,0.));
+       float3 gold=float3(.931,.699,.448),paper=float3(.978,.945,.894);
+       float weight=r.y<326.?1.:(r.y<578. && fmod(r.y-331.+1020.,102.)<43.?1.:0.);
+       float x=abs(r.x-640.),rule=smoothstep(0.,.99,open);
+       float divider=(1.-smoothstep(.45,1.41,abs(r.y-249.)))*(1.-smoothstep(438.*rule-2.,452.*rule,x));
+       float seam=(1.-smoothstep(.35,1.21,x))*smoothstep(276.,338.,r.y)*(1.-smoothstep(568.,625.,r.y));
+       float3 reflection=gold*.032*exp(-sq((r.y-248.)/29.)-sq(x/297.));
+       c+=open*(gold*(.485*divider+.276*seam)+reflection);
+       c=mix(c,mix(paper,gold,weight),field*opacity);
+       c*=1.-down;
+    }
+    return c;
+}

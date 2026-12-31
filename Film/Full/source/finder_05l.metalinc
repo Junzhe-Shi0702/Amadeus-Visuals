@@ -1,0 +1,31 @@
+    if(f.glow.w==5312.){
+        // 对焦标线从真实读出灯的灯心与边缘投影，不钉在画面中央。
+        float4 a=f.vp*float4(f.glow.xyz,1.),b=f.vp*float4(f.ages.xyz,1.);
+        float2 unit=float2(f.res.x/f.res.y,1.);
+        float2 p=(uv-st(a.xy/a.w))*unit;
+        float radius=length((st(b.xy/b.w)-st(a.xy/a.w))*unit);
+        float u=f.ages.w;
+        float visible=smoothstep(.135,.285,u)*(1.-smoothstep(.716,.94,u));
+        float lock=smoothstep(.178,.551,u),snap=exp(-sq((u-.547)/.077));
+        float gap=radius+mix(.225,.050,lock)-.006*snap;
+        float aa=f.res.w*.83;
+        float2 d=abs(p);
+        // 一对横标尺，内端为断开的四角。粗长刻度与细短刻度交替。
+        float x=d.x-gap;
+        float idx=clamp(round(x/.0167),1.,11.);
+        float longTick=step(.5,cos((idx-1.)*1.570796));
+        float tick=abs(x-.0167*idx)-(.00073+.00061*longTick);
+        float side=1.-smoothstep(-aa,aa,max(tick,d.y-(.007+.009*longTick)));
+        side*=1.-smoothstep(.065,.195,x);
+        float w=.00115+snap*.0006;
+        float arm=1.-smoothstep(-aa,aa,max(abs(x)-w,d.y-.037));
+        float tab=1.-smoothstep(-aa,aa,max(abs(d.y-.037)-w,abs(x-.0105)-.0105));
+        float flank=1.-smoothstep(-aa,aa,max(abs(x+.042)-.021,d.y-w*.72));
+        float top=1.-smoothstep(-aa,aa,max(abs(d.y-(gap-.014))-w,d.x-.012));
+        float arc=1.-smoothstep(-aa,aa,abs(length(p)-radius-.032)-.0009);
+        arc*=smoothstep(.17,.39,min(d.x,d.y)/max(.01,length(p)));
+        float3 film=mix(float3(.94,.754,.437),float3(1.,.91,.776),lock);
+        float3 ret=film*(.71*side+(.98+.81*snap)*max(arm,tab)+.64*top+.52*arc*lock);
+        ret+=float3(1.24,.135,.053)*flank*(.58+lock);
+        color+=visible*ret;
+    }

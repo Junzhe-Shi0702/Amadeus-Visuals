@@ -1,0 +1,66 @@
+    if(f.glow.w==5311.){
+        // 塔顶至街区的薄波面。每一束只投影到它实际到达的深度，楼群和天线会遮住远端。
+        float3 tower=f.glow.xyz,eye=f.eye.xyz;
+        float3 sight=f.axisZ.xyz+nd(uv).x*f.axisX.w*f.axisX.xyz
+                                  +nd(uv).y*f.axisY.w*f.axisY.xyz;
+        float3 across=normalize(cross(f.axisZ.xyz,float3(0.,1.,0.)));
+        float distance=dot(tower-eye,f.axisZ.xyz),u=f.ages.w;
+        float reach=u*(5.+76.*u);
+        float power=smoothstep(0.,.115,u)*(1.-smoothstep(1.87,2.32,u));
+        float3 sea=float3(.116,.807,1.);
+        float3 pearl=float3(.65,1.08,1.07);
+        float3 gold=float3(1.,.57,.23);
+        float3 pulse=0.;
+        float3 source=mix(float3(1.,.32,.12),pearl,smoothstep(.025,.28,u));
+        float4 bar=f.vp*float4(f.ages.xyz,1.);
+        float2 rel=(uv-st(bar.xy/bar.w))*float2(f.res.x/f.res.y,1.);
+        // 同一波面收向近景，沿着玻璃下缘向上掠到信号格。
+        float at=rel.y+.31*rel.x+(u-1.)*2.48;
+        if(z>distance||z<.75){
+            // 横向展开，中央随风下沉。亮边和雾尾同属一个起伏的前沿。
+            float outward=reach*smoothstep(.041,.26,u);
+            float depth=distance+outward*.68;
+            float3 air=eye+sight*depth-tower;
+            float x=dot(air,across);
+            float side=abs(x)/max(.001,reach);
+            float edge=(1.-smoothstep(1.06,1.98,side))*smoothstep(depth-.48,depth+.19,z);
+            float phase=x/(1.9+.087*reach);
+            float wind=.042*sin(phase+.67*u)+.022*sin(phase*1.984-1.31*u)
+                          +.013*cos(phase*3.31+.21*u);
+            float h=(air.y+outward*(.064-wind))/depth;
+            float catchLight=smoothstep(.655,.89,u)*smoothstep(-.595,-.13,rel.x);
+            h=mix(h,-at*2.*f.axisY.w,catchLight);
+            edge*=1.-smoothstep(.982,1.247,u);
+            at=-h/(2.*f.axisY.w);
+            float core=exp2(-sq(h/.0029));
+            float tint=exp2(-sq(h/.012));
+            float mist=exp2(-sq(h/.049));
+            float ripple=exp2(-sq((h-.012*cos(phase*.92+3.7*u))/.002));
+            float grain=.74+.26*cos(phase*2.54-.62*u);
+            pulse+=edge*grain*(source*(1.16*core+.37*ripple)+sea*(.62*tint+.23*mist));
+        }
+        if(z>distance+2.&&z<310.){
+            // 利用真实屋脊上缘的深度突变收光，窗格的光则滞留片刻。
+            float3 pos=eye+sight*z;
+            float d=length(pos.xz-tower.xz);
+            // 按街区与塔的实际距离反求抵达时间，先掠亮檐口，再从玻璃透出来。
+            float lag=u-(sqrt(441.+588.*d)-21.)/294.;
+            float crest=exp2(-sq(lag/.074));
+            float back=src.sample(clampS,uv-float2(0.,.0045)).w;
+            float roof=smoothstep(.065,.32,(back-z)/z);
+            float2 bay=float2((pos.x+pos.z)*.49,pos.y*.36);
+            float2 pane=abs(fract(bay)-.5);
+            float room=hash(floor(bay));
+            float lit=(1.-smoothstep(.23,.38,pane.x))*(1.-smoothstep(.095,.24,pane.y))
+                      *smoothstep(.48,.82,room);
+            float stay=smoothstep(-.024,.048,lag)*(1.-smoothstep(.54,1.93,lag));
+            float3 glass=mix(gold,pearl,smoothstep(.79,.98,room));
+            pulse+=sea*crest*(.092+roof*1.19)+glass*stay*(.15*roof+.64*lit);
+        }
+        // 靠镜头一侧的同一片反光掠过手机玻璃，扫到信号格时屏幕收到信。
+        if(z<.75&&u>.64){
+            float wake=smoothstep(.708,.858,u)*(1.-smoothstep(1.02,1.16,u));
+            pulse+=wake*(pearl*.31*exp2(-sq(at/.024))+sea*.208*exp2(-sq(at/.103)));
+        }
+        color+=pulse*power;
+    }

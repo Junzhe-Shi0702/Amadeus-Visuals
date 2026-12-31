@@ -1,0 +1,70 @@
+// 仅供 C204/C193 的金属、地坪和离场折射使用。世界坐标内的实物透射。
+// 背景通道与实物通道共用此刻机位；字牌与远处原画不参与任何转场。
+if(type==43){
+    float q=saturate(v.extra.x);
+    if(v.extra.w==0. || (v.extra.w==431. && v.mat.w>32.)){
+       float3 part=v.extra.w==431.?float3(v.uv,v.mat.w-64.):u;
+       float2 xy=float2(atan2(part.x,part.z)*.977,part.y);
+       float cloud=fbm(tex,xy*.69);
+       float pit=ns(tex,xy*2.74);
+       float flow=ns(tex,xy*float2(2.47,.112));
+       float oil=smoothstep(.48,.86,cloud+.15*flow)*smoothstep(.35,.73,pit);
+       light*=float3(1.)-float3(.263,.293,.305)*oil;
+       light+=smoothstep(.857,.998,pit)*float3(.099,.091,.074);
+    }
+    if(v.extra.w==431.) {
+       // 机身参与太阳光深度，透射背景中只保留它后面的实景。
+       if(f.special.y<-.5)discard_fragment();
+       // 柱面空间的细小光程差。透射只在同一片实物的三角形上发生。
+       float2 flow=float2(dot(R,f.axisX.xyz),-dot(R,f.axisY.xyz));
+       float phase=sin(PI*q);
+       float t=f.eye.w;
+       float2 wobble=float2(sin(p.y*4.3+t*4.1),cos(p.x*3.1-t*3.2));
+       float2 bend=phase*(.014*flow+.0053*wobble+float2(.0031,0.)*sin(11.*p.y+7.*t));
+       float2 uv=screen+bend;
+       float3 behind=background.sample(clampS,uv).rgb;
+       behind.r=background.sample(clampS,uv+.067*bend).r;
+       behind.b=background.sample(clampS,uv-.047*bend).b;
+       float3 after=background.sample(clampS,screen-.47*bend).rgb;
+       float edge=pow(1.-nv,2.5);
+       float theta=atan2(p.x,p.z);
+       float bands=sin(11.7*p.y+theta*2.+2.1*sin(4.*p.x)+t*6.);
+       float front=smoothstep(.05,.94,q+.074*phase*bands+.052*phase*(grain+micro));
+       float3 white=float3(.815,.974,1.);
+       float3 echo=mix(behind,after,.19*phase);
+       float mist=(1.-exp2(-dist*f.fog.w))*(1.-.44*saturate(emit));
+       float align=saturate(dot(-V,f.sun.xyz));
+       float3 vapor=f.fog.xyz*(.75+.42*align)+key*f.horizon.w*(.09*pow(align,6.)+.41*pow(align,30.));
+       light=mix(mix(light+emit*a,vapor,mist),echo,front);
+       light+=white*(.079+.522*edge+.054*sq(.5+.5*bands))*phase;
+       emit=0.;
+       float focalDepth=mix(z,background.sample(clampS,screen).a,smoothstep(.89,1.,q));
+       return half4(half3(safe(light)),half(focalDepth));
+    }else if(v.extra.w==434.){
+       float2 r=float2(dot(u.xz,float2(.89292,.45022)),dot(u.xz,float2(-.45022,.89292)));
+       float fade=1.-smoothstep(.87,1.,v.uv.y);
+       float along=clamp(r.x,-.12,3.22);
+       float delta=length(r-float2(along,.34-.083*along));
+       float side=1.-smoothstep(1.77,2.04+.084*along,delta);
+       float skirt=1.-smoothstep(1.33,2.15,length(u.xz));
+       float iron=(1.-smoothstep(2.12,2.37,abs(u.x-.33)))*(1.-smoothstep(.61,.85,abs(u.z+1.43)));
+       float k=max(max(.87*side,skirt),.72*iron)*fade*q;
+       float3 surface=background.sample(clampS,screen).rgb;
+       float3 contact=mix(surface,surface*float3(.099,.126,.221),k);
+       return half4(half3(safe(contact)),half(z));
+    }else if(v.extra.w==433.){
+       // 大气压力舱和光伏翼遮住的斜射日光。根据局部地坪样点投射到同一个光照空间。
+       float2 r=u.xz;
+       float2 d=normalize(float2(.87,.23));
+       float along=clamp(dot(r,d),-.31,2.64);
+       float penumbra=.087+.193*along;
+       float body=1.-smoothstep(1.68-penumbra,1.79+penumbra,length(r-d*along));
+       float wing=(1.-smoothstep(.03,.24,abs(r.x-.84)-3.706))*(1.-smoothstep(.566,.762,abs(r.y+1.109)));
+       float stain=fbm(tex,r*.105+.138);
+       float fine=ns(tex,r*2.12)-.5;
+       float shade=saturate(max(body,wing)*q);
+       light*=mix(float3(1.),float3(.22,.254,.343),shade);
+       light*=.846+.381*(stain-.33)+.143*fine;
+       light+=float3(.097,.061,.046)*smoothstep(.55,.817,stain)*(1.-shade);
+    }
+}

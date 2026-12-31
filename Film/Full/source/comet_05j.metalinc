@@ -1,0 +1,77 @@
+// 四层微粒有固定的原画取色地址。六十帧时钟既决定流向，也决定拖尾的曝光长度。
+// 擦肩急停后的变速。输入和输出都以原片帧为单位，拖尾两端也走同一条曲线。
+// #04039 速度已达 3.3 倍，#04058 急刹至 0.14 倍，#04144 同速度并回原时钟。
+inline float limb05l(float a,float b,float y0,float y1,float v0,float v1,float x){
+    float h=b-a,q=saturate((x-a)/h);
+    return mix(y0,y1,q*q*(3.-2.*q))+h*q*(1.-q)*((1.-q)*v0-q*v1);
+}
+inline float ashClock05l(float seconds){
+    float x=60.*seconds-4029.;
+    if(x<=0.||x>=115.)return seconds;
+    float f=x<10.?limb05l(0.,10.,0.,31.5,2.57,3.32,x):
+            x<22.?limb05l(10.,22.,31.5,61.,3.32,1.72,x):
+            x<29.?limb05l(22.,29.,61.,67.5,1.72,.14,x):
+            x<53.?limb05l(29.,53.,67.5,71.5,.14,.21,x):
+            x<86.?limb05l(53.,86.,71.5,88.4,.21,.8,x):
+                  limb05l(86.,115.,88.4,115.,.8,1.,x);
+    return (4029.+f)/60.;
+}
+struct GleamJ {float4 position [[position]];float2 loc;float3 power;float2 scale;};
+float2 ashPointJ(float2 cell,float2 hot,float freq,float n,float t){
+    float u=smoothstep(67.15,70.66,t),k=saturate(1.13*u-.047*n);
+    float z=.78+.174*n+k*(.518-.21*n);
+    float2 path=float2(-.58*k-.068*k*n,-.173*k+.091*k*n);
+    return path+rotI((cell+.5+hot*(.47+.47*k))/freq*z,-(n-1.57)*k*.36);
+}
+float2 feedPointJ(float2 raw,float2 end,float along,float seed,float t,float n){
+    float start=68.601+.15*seed+.068*along;
+    float q=saturate((t-start)/(.773+.132*along+.048*n));
+    float k=q*q*q*(10.+q*(6.*q-15.));
+    float2 x=mix(raw,clamp(end,-3.5,3.5),k);
+    // 偏转在两端连同一阶导数归零。并入后全程沿用入脑光纤的投影速度。
+    float bend=k*(1.-k)*4.;
+    x+=bend*float2(.031+.072*(.5-seed),-.207+.397*along+.047*sin(n+t*2.));
+    return x;
+}
+vertex GleamJ cometVertex(uint v[[vertex_id]],uint j[[instance_id]],constant float4* flow[[buffer(0)]],
+                        texture2d<float> art[[texture(0)]],texture2d<float> cutout[[texture(1)]]){
+    float n=float(j/(84*82));
+    int id=int(j)%(84*82);
+    float2 cell=float2(id%84-18,id/84-41);
+    float freq=28.+n*16.;
+    float2 hot=float2(hash(cell+17.4),hash(cell+49.))-.5;
+    float2 q=(cell+.5+.42*hot)/freq/aspectI+.5;
+    float now=ashClock05l(flow[0].x),then=ashClock05l(flow[0].x-flow[0].z),pix=flow[0].y;
+    float rune=hash(cell+71.49);
+    float valid=step(0.,min(q.x,q.y))*step(max(q.x,q.y),1.);
+    float ink=cutout.sample(clampS,float2((q.x+1.)*.5,q.y),level(0.)).r*valid;
+    GleamJ r;
+    if(ink<=.001){r.position=float4(3.,3.,0.,1.);r.loc=0;r.power=0;r.scale=1;return r;}
+    float along=saturate(.44*q.y+.43*(1.-q.x)+.24*hash(cell+n*71.35));
+    float begin=smoothstep(68.913,69.83,now);
+    float shift=clamp((.094+.822*along+.124*(rune-.5)),.0002,.9999);
+    int k=int(128.*shift);float4 goal=mix(flow[k+1],flow[k+2],fract(shift*128.));
+    float2 pos=feedPointJ(ashPointJ(cell,hot,freq,n,now),goal.xy,shift,rune,now,n);
+    float2 old=feedPointJ(ashPointJ(cell,hot,freq,n,then),goal.zw,shift,rune,then,n);
+    float2 dir=pos-old;
+    float len=length(dir),radius=(.00189+.00211*(1.-n/3.))*(1.-.32*begin);
+    float2 forward=len<.000001?float2(1.,0.):dir/len;
+    float2 tangent=float2(-forward.y,forward.x);
+    float2 corner=float2(float(v&1u),float((v>>1u)&1u))*2.-1.;
+    float rad=max(radius,.55*pix);
+    float2 on=corner*float2(rad*3.47+len*.5,rad*3.47);
+    float2 xy=(pos+old)*.5+on.x*forward+on.y*tangent;
+    r.position=float4(xy*float2(1.125,-2.),0.,1.);
+    r.loc=on;r.scale=float2(len*.5,rad);
+    float u=smoothstep(67.15,70.66,now);
+    float3 chroma=mix(art.sample(clampS,q,level(1.)).rgb,mix(float3(.153,.693,1.064),float3(1.15,.671,.325),rune),.47+.393*u);
+    float close=smoothstep(69.233,69.93,now),leave=1.-smoothstep(69.788,70.356,now);
+    float gain=(.365+2.48*pow(rune,3.1))*smoothstep(.006,.374,u);
+    r.power=mix(chroma,float3(.273,.78,.991),begin*.51)*ink*gain*leave/(1.+.23*len/rad)*(1.-close*.88);
+    return r;
+}
+fragment half4 cometColor(GleamJ r[[stage_in]]){
+    float d=length(float2(max(0.,abs(r.loc.x)-r.scale.x),r.loc.y))/r.scale.y;
+    float e=exp(-1.417*d*d)+.114*exp(-.307*d*d);
+    return half4(half3(r.power*e),1.);
+}

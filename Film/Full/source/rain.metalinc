@@ -1,0 +1,178 @@
+// 插入 mainFragment 的 light+=a*emit 之前。背景通道不绘制 ~ 前缀的玻璃、湿面和雨。
+if (f.ages.w==2617.) {
+    if(f.special.y<0. && p.y<-.003 && v.extra.w<.5)discard_fragment();
+    float rt=f.eye.w;
+    // 踏步前的伞尖接触影随提伞离开，顶端的收伞伞珠靠右墙。
+    if(p.z>-.188 && p.z<.429 && abs(p.x)<.586 && p.y>0.){
+        float contact=1.-smoothstep(32.128,32.37,rt);
+        float2 q=(p.xz-float2(-.395,.154))/float2(.046,.028);
+        float groundContact=exp(-dot(q,q)*1.8)*(1.-smoothstep(.044,.05,p.y));
+        float2 u=(p.yz-float2(.804,.189))/float2(.227,.102);
+        float sideContact=exp(-dot(u,u))*smoothstep(.570,.583,-p.x);
+        light*=1.-contact*(.71*groundContact+.34*sideContact);
+    }
+    if(type==76){
+        // 7 型相框的天气画页。按面板像素定位，远景中逐级撤去亚像素网纹。
+        float2 pix=v.uv*float2(800.,480.);
+        float aa=max(.88,max(fwidth(pix.x),fwidth(pix.y)));
+        float3 screenCol=mix(float3(.010,.027,.047),float3(.057,.143,.212),v.uv.y);
+        float3 header=float3(.011,.038,.071);
+        screenCol=mix(screenCol,header,smoothstep(371.-aa,371.+aa,pix.y));
+        float rule=1.-smoothstep(.5,1.3+aa,abs(pix.y-371.));
+        screenCol+=float3(.133,.292,.372)*rule;
+        float2 q=pix-float2(198.,206.);
+        float cloud=min(length(q-float2(-75.,13.))-42.,length(q-float2(55.,16.))-50.);
+        cloud=min(cloud,length(q-float2(-19.,32.))-66.);
+        cloud=min(cloud,length(float2(max(0.,abs(q.x+9.)-74.),q.y-3.))-36.);
+        float strength=1.-smoothstep(-aa,aa,cloud);
+        screenCol=mix(screenCol,mix(float3(.32,.54,.69),float3(.89,.94,.94),saturate((q.y+32.)/130.)),strength);
+        float drops=0.;
+        for(int j=0;j<4;++j){
+            float2 d=q-float2(-82.+44.*j,-88.);
+            d.x-=.36*d.y;
+            float line=length(float2(d.x,max(abs(d.y)-25.,0.)))-6.;
+            drops=max(drops,1.-smoothstep(-aa,aa,line));
+        }
+        screenCol=mix(screenCol,float3(.11,.614,.913),drops);
+        screenCol+=.008*reflection+.011*light+.014*pow(saturate(.14+.51*v.uv.y+.32*v.uv.x),6.);
+        screenCol*=1.-.085*(1.-smoothstep(.58,1.3,aa))*(.5+.5*cos(TAU*pix.y));
+        return half4(half3(safe(screenCol)),half(z));
+    }
+    float ripTime=min(rt,35.805)+.31*max(rt-35.805,0.);
+    if(type==30){
+        float2 ground=p.xz;
+        float grit=ns(tex,ground*2.14);
+        float stone=fbm(tex,ground*.083+.62);
+        float2 tile=ground*(p.z>0.?3.72:float2(1.901,2.248));
+        tile.x+=step(p.z,0.)*.5*fmod(floor(tile.y),2.);
+        float2 cell=abs(fract(tile)-.5);
+        float2 gAA=max(fwidth(tile)*.45,.0001);
+        float2 gaps=smoothstep(.494-gAA,.497+gAA,cell);
+        float grout=1.-.62*max(gaps.x,gaps.y);
+        float3 rock=mix(float3(.149,.119,.098),float3(.051,.079,.088),step(p.z,0.));
+        rock*=grout*(.58+.42*stone+.167*grit+.169*hash(floor(tile)));
+        float under=1.-smoothstep(.51,1.03,abs(p.x));
+        // 窄梯没有工房的绿篷。地面靠近两侧门垛仍受遮挡，水迹沿砖缝渗入。
+        float cover=smoothstep(1.057,1.348,-p.x);
+        float seam=mix(-.259,-1.26,cover)-p.z+.147*(stone-.52)+.027*(grit-.51);
+        float rain=smoothstep(-.051,.081,seam);
+        float2 normal=float2(ns(tex,ground*.382),ns(tex,ground*.373+.2))-.5;
+        float2 wave=0.;
+        // 两组水滴相位和非等间距水纹；相邻网格边缘衰减到零。
+        for(int j=0;j<2;j++){
+            float2 xy=ground*(j==0?2.1:3.14)+.741*j;
+            float2 b=floor(xy);
+            float a0=hash(b+.31),a1=hash(b+.91);
+            float phase=fract(ripTime*(1.14+.49*a0)+a1);
+            float2 dr=fract(xy)-.5-.248*(float2(a0,a1)-.5);
+            float r=max(.0001,length(dr)),q=r-.37*phase;
+            wave+=dr/r*sin(q*127.)*exp(-sq(q*22.))*(1.-phase)*smoothstep(0.,.12,phase);
+        }
+        // 伞影落在同一块路面上，按入射光偏移。
+        float2 fromCanopy=ground-f.glow.xz+.081*f.glow.y;
+        float shade=f.glow.w>0.?1.-smoothstep(.72,1.18,length(fromCanopy)/f.glow.w):0.;
+        float2 shift=rain*(wave*.015+normal*.012+float2(grit-.5,stone-.5)*.009);
+        float2 uv=screen+shift;
+        float dx=.004+.019*(1.-stone);
+        float3 ref=background.sample(clampS,uv).rgb*.44;
+        ref+=.20*background.sample(clampS,uv+float2(.0008,dx)).rgb;
+        ref+=.20*background.sample(clampS,uv-float2(.0008,dx)).rgb;
+        ref+=.16*background.sample(clampS,uv-float2(.0005,dx*2.)).rgb;
+        float glint=pow(saturate(length(wave)),3.);
+        float gloss=smoothstep(.324,.671,stone+.06*grit);
+        float3 clouds=f.horizon.rgb*(.32+.61*stone);
+        float3 puddle=mix(ref,clouds,.097+.105*gloss);
+        puddle+=.082*glint+f.key.xyz*(.038+.14*glint)*rain;
+        float3 dry=rock*(.25+.47*sha)+light*.16;
+        float wet=rain*(.42+.36*gloss+.174*fres);
+        if(p.z>0.){
+            dry=rock*float3(.631,.471,.315)*(.26+.431*sha)+.17*light;
+            wet=.27*under;
+        }
+        light=mix(dry,puddle*float3(.75,.89,.97),wet);
+        light*=1.-.26*shade;
+        light+=.205*glint*rain*f.key.xyz+.091*exp(-abs(seam)*181.)*grit;
+        if(v.extra.x>.5){
+            // 分离的鞋跟、收腰与前掌，着地时由后向前压实。
+            float2 fp=v.local.xz;
+            float age=v.extra.y;
+            float2 toe=(fp-float2(-.003,-.068))/float2(.053,.075);
+            float2 waist=(fp-float2(.011,.002))/float2(.036,.077);
+            float2 heel=(fp-float2(.006,.087))/float2(.043,.054);
+            float shape=min(pow(pow(abs(toe.x),2.37)+pow(abs(toe.y),2.37),.422),min(length(waist),length(heel)));
+            if(shape>1.14)discard_fragment();
+            float ink=1.-smoothstep(.933,.991,shape+.16*(grit-.5));
+            ink*=smoothstep(.0,.028,age-.14*(.15-fp.y));
+            float ridges=sin(485.*fp.y+211.*abs(fp.x-.002)+.39*grit);
+            float grooves=smoothstep(.0005,.0026,abs(abs(fp.x-.002)-.024))*smoothstep(.0003,.0023,abs(fp.x-.002));
+            float heelGap=smoothstep(.002,.006,abs(fp.y-.038-.112*fp.x));
+            float band=smoothstep(.022,.035,abs(fp.y-.021));
+            ink*=.46+.54*mix(smoothstep(-.91,-.34,ridges)*grooves*heelGap*band,1.,smoothstep(.78,.89,shape));
+            float strength=(.94-.69*rain*smoothstep(.04,1.2,age));
+            light=mix(light,light*.052+float3(.002,.007,.011),ink*strength);
+            light+=.23*rain*exp(-abs(shape-1.)*56.)*(.44+.56*grit)*exp(-age*2.7)*smoothstep(.0,.065,age);
+        }
+    }else if(type==31){
+        if(v.extra.x<.5){
+            float2 gl=v.local.xy;
+            float2 xy=gl*float2(13.2,9.24);
+            float a0=hash(floor(xy));
+            float2 drop=fract(xy)-.5;
+            drop.x+=.63*(a0-.5);
+            drop.y+=.26*sin(a0*37.+rt*(.13+.17*a0));
+            float2 q=drop*float2(1.,1.37);
+            float r=length(q)*24.;
+            float bead=(1.-smoothstep(.7,1.6,r))*smoothstep(.17,.48,a0);
+            float mist=fbm(tex,gl*float2(.293,.031));
+            float scratches=ns(tex,gl*float2(1.31,.031));
+            float2 dxy=float2(scratches-.5,mist-.5)*.012+q*bead*.41;
+            float3 back=background.sample(clampS,screen+dxy).rgb;
+            back+=.36*background.sample(clampS,screen-dxy+float2(.001,.008)).rgb;
+            back+=.36*background.sample(clampS,screen-dxy-float2(.001,.008)).rgb;
+            float2 wire=abs(fract(float2(gl.x+gl.y,gl.x-gl.y)*8.27)-.5);
+            float wireMask=1.-smoothstep(.003,.008+fwidth(gl.x)*3.5,min(wire.x,wire.y));
+            float early=1.-smoothstep(29.,31.3,rt);
+            float frost=mix(.074+.25*smoothstep(.38,.68,mist)+.071*scratches,
+                            .028+.043*smoothstep(.38,.68,mist)+.025*scratches,early);
+            float3 blue=f.horizon.xyz*float3(.61,.91,1.)*(.66+mist);
+            light=mix(back*float3(.436,.519,.58),blue,frost)+.036*light+.073*reflection;
+            light*=1.-.312*wireMask;
+            // 玻璃门内留有沿竖边凝结的水痕，让雨中的街灯透进来。
+            float thin=1.-smoothstep(.003,.017,abs(fract(gl.x*13.5+.018*sin(17.*gl.y))-.5));
+            light+=float3(.04,.072,.086)*early*thin*smoothstep(.66,.85,scratches)*mist;
+            light+=bead*(smoothstep(-.04,.026,-q.y)*.47-.19);
+            light+=.92*bead*exp(-sq(57.*length(q-float2(-.012,.022))));
+        }else if(v.extra.x<1.5){
+            if(p.y<.002||dist<.144)discard_fragment();
+            // 与雨丝速度同向投回伞冠高度，截住落在布面上的雨线。
+            float fall=f.glow.y-p.y;
+            if(fall>0.&&length(p.xz-f.glow.xz-float2(.156,-.029)*fall)<f.glow.w*.965)discard_fragment();
+            float alpha=(1.-abs(v.uv.x*2.-1.))*.66+.27;
+            alpha*=.33+.67*sin(PI*v.uv.y);
+            light=mix(background.sample(clampS,screen).rgb,f.key.xyz*1.34,.51*alpha);
+        }else{
+            float2 offset=float2(dot(N,f.axisX.xyz),-dot(N,f.axisY.xyz));
+            float sheet=step(2.5,v.extra.x);
+            float3 back=background.sample(clampS,screen+offset*mix(.041,.007,sheet)).rgb;
+            float shine=pow(saturate(dot(R,normalize(float3(-.57,.76,.28)))),43.);
+            light=mix(back*.711,reflection*.96+.26*f.key.xyz,.24+.61*fres)+.148*light;
+            light+=shine*3.7+float3(.19,.33,.43)*pow(saturate(-N.y),6.);
+            light+=sheet*smoothstep(.93,.996,v.uv.y)*.41*f.key.xyz;
+        }
+    }
+    // 门外散射天光在门厅投下一条缓慢移开的衣影；雨中只留下脚边阴影。
+    if (emit<.1 && p.z>-.02 && type!=31){
+        float center=mix(.941,-.403,smoothstep(27.184,30.26,rt))+.061*sin((rt-28.4)*2.8);
+        float d=abs(p.x-center+.58*p.z);
+        float penumbra=1.-smoothstep(.063,.293,d-.11*(1.-smoothstep(1.19,1.49,p.y)));
+        float coat=penumbra*(1.-smoothstep(1.486,1.851,p.y));
+        light*=1.-.48*coat*(1.-smoothstep(32.374,33.471,rt));
+    }
+    if(type==30){
+        float travel=clamp((rt-32.978)/.409,0.,3.);
+        float2 xz=p.xz-float2(.049+.034*travel,.376-.529*travel);
+        float stride=.051*cos(travel*PI);
+        float r=length(float2((xz.x+stride-.24*xz.y)/.298,(xz.y+.47)/.881));
+        light*=1.-.548*(1.-smoothstep(.286,1.32,r))*smoothstep(32.94,33.363,rt);
+    }
+}

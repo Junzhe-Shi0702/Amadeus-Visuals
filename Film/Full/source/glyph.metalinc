@@ -1,0 +1,35 @@
+    if(type==32){
+        constexpr sampler fonts(coord::normalized,address::clamp_to_edge,filter::linear,mip_filter::linear,max_anisotropy(4));
+        int ix=int(v.extra.x+.1),style=int(v.extra.y+.1);
+        float2 stp=float2(v.uv.x,1.-v.uv.y);
+        if(style==8 && f.ages.w==5233.){
+            float2 pos=(float2(ix,0.)+stp)*512./float2(glyphs.get_width(),glyphs.get_height());
+            float ink=glyphs.sample(fonts,pos,bias(-.27)).r;
+            if(ink<.0005)discard_fragment();
+            float y=stp.y;
+            float3 paper=mix(float3(.91,.81,.67),float3(1.12,1.12,1.14),smoothstep(.12,.87,1.-y));
+            float shine=exp(-sq((y-.12-.78*v.extra.z)/.098))*(1.-smoothstep(.68,1.,v.extra.z));
+            float3 c=a*paper*(1.31+shine*2.16);
+            return half4(half3(c*ink),half(z));
+        }
+        float2 jac=max(fwidth(stp),.0001);
+        float2 idx=float2(ix%32,ix/32);
+        float2 fc=(idx+clamp(stp,.026,.974))*128./float2(glyphs.get_width(),glyphs.get_height());
+        float cover=glyphs.sample(fonts,fc).r;
+        float stepLimit=.332;
+        if(style==4||style==6){
+          float2 sub=stp*(style==4?19.:27.);
+          float2 dotmask=abs(fract(sub)-.5);
+          float aa=saturate(1.-max(jac.x,jac.y)*20.);
+          float grid=1.-smoothstep(.31,.55,max(dotmask.x,dotmask.y));
+          cover*=mix(1.,.56+.44*grid,aa);
+        }
+        if(cover<stepLimit || stp.x>v.extra.z*1.1)discard_fragment();
+        float power=.83+.26*cover;
+        float3 c=a*power;
+        if(style==2||style==7)c*=.24+.58*sha;
+        else if(style==3)c=c*(.53+.21*sha)+reflection*.21;
+        else if(style==5)c*=.47+.42*sha;
+        else c*=style==4?1.69:(style==1?1.48:(style==6?1.19:1.14));
+        return half4(half3(safe(c)),half(z));
+    }
